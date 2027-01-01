@@ -7,7 +7,10 @@ export const OPTION_DEFS = [
   { key:'swipeHint', def:true,  label:{ de:'↔️ Wisch-Legende anzeigen', th:'↔️ แสดงคำแนะนำการปัด' } },
 ];
 
+export const DAILY_GOAL_RANGE = { min: 20, max: 300, step: 10 };
+
 export const OPTION_DEFAULTS = {
   fontSize: 'normal',
+  dailyGoal: 100,
   ...Object.fromEntries(OPTION_DEFS.map(o => [o.key, o.def])),
 };
