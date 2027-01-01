@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Lui Thai · Lernapp</title>
 <script>
+  /* Theme so früh wie möglich setzen, damit beim Laden kein heller Blitz entsteht */
   try {
     var o = JSON.parse(localStorage.getItem('thai-app-opts') || '{}');
     if (o.theme) document.documentElement.dataset.theme = o.theme;
@@ -52,53 +53,47 @@
 <div class="toast" id="toast"></div>
 <div id="modalRoot"></div>
 
-<!-- Fehler-Catcher: muss VOR dem Module-Script stehen -->
+<!-- Fehler-Catcher: zeigt Meldung + Datei + Zeile unten in einem roten Kasten -->
 <script>
-  (function(){
-    function show(msg){
+  (function () {
+    function box() {
       var d = document.getElementById('jserr');
       if (!d) {
         d = document.createElement('div');
         d.id = 'jserr';
-        d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap;max-height:40vh;overflow:auto';
-        document.body.appendChild(d);
-      }
-      d.textContent += msg + '\n';
-    }
-    window.addEventListener('error', function(e){
-      show('Error: ' + (e.message || e.error));
-    });
-    window.addEventListener('unhandledrejection', function(e){
-      show('Promise: ' + (e.reason && (e.reason.message || e.reason)));
-    });
-  })();
-</script>
-
-<script>
-  (function(){
-    function box(){
-      var d = document.getElementById('jserr');
-      if (!d) {
-        d = document.createElement('div');
-        d.id = 'jserr';
-        d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap;max-height:40vh;overflow:auto';
+        d.style.cssText =
+          'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;' +
+          'font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap;' +
+          'max-height:40vh;overflow:auto';
         document.body.appendChild(d);
       }
       return d;
     }
-    window.addEventListener('error', function(e){
-      box().textContent += 'ERR: ' + (e.message || e.error)
-        + '\n  file=' + (e.filename || '?')
-        + '  line=' + (e.lineno || '?') + ':' + (e.colno || '?') + '\n';
+    window.addEventListener('error', function (e) {
+      box().textContent +=
+        'ERR: ' + (e.message || e.error) +
+        '\n  file=' + (e.filename || '?') +
+        '  line=' + (e.lineno || '?') + ':' + (e.colno || '?') + '\n';
     });
-    window.addEventListener('unhandledrejection', function(e){
-      box().textContent += 'PROMISE: ' + (e.reason && (e.reason.message || e.reason)) + '\n';
+    window.addEventListener('unhandledrejection', function (e) {
+      box().textContent +=
+        'PROMISE: ' + (e.reason && (e.reason.message || e.reason)) + '\n';
     });
   })();
 </script>
+
 <script type="module">
-  import('./js/main.js').catch(function(e){
-    var d = document.getElementById('jserr') || document.body.appendChild(Object.assign(document.createElement('div'), { id:'jserr', style:'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap;max-height:40vh;overflow:auto' }));
+  import('./js/main.js').catch(function (e) {
+    var d = document.getElementById('jserr');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'jserr';
+      d.style.cssText =
+        'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;' +
+        'font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap;' +
+        'max-height:40vh;overflow:auto';
+      document.body.appendChild(d);
+    }
     d.textContent += 'MODULE: ' + (e && e.message) + '\n';
     if (e && e.stack) d.textContent += e.stack + '\n';
   });
