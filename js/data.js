@@ -1,7 +1,20 @@
+/* ============================================================
+   DS-Thai-learn · js/data.js
+   Alle statischen Daten: Vokabeln, UI-Texte, Slogans, Konstanten
+   ------------------------------------------------------------
+   HIER ÄNDERN, WENN:
+   - neue Vokabeln / Kategorien → LANGS.thai.vocab oder LANGS.german.vocab
+   - neuer UI-Text             → T.de / T.th
+   - neuer Begrüßungsspruch    → SLOGAN_PAIRS
+   - neue Konstante            → Abschnitt "KONSTANTEN" unten
+   ============================================================ */
+
+/* ================= SPRACH-DATEN (Vokabeln) ================= */
 export const LANGS = {
   thai: {
     ui: 'de', speech: 'th-TH', brandTag: 'LUI THAI', title: 'ลุยไทย!',
     vocab: [
+      /* ---------- THAI: Begrüßung (13 Wörter) ---------- */
       { word:'สวัสดี', rom:'sawasdee', mean:'Hallo', cat:'Begrüßung', attr:'low', ex:'สวัสดีครับ ยินดีที่ได้รู้จัก', exMean:'Hallo, schön dich kennenzulernen' },
       { word:'ขอบคุณ', rom:'khop khun', mean:'Danke', cat:'Begrüßung', attr:'low', ex:'ขอบคุณมากครับ', exMean:'Vielen Dank' },
       { word:'ใช่', rom:'chai', mean:'Ja', cat:'Begrüßung', attr:'falling', ex:'ใช่ครับ ผมเห็นด้วย', exMean:'Ja, ich stimme zu' },
@@ -16,6 +29,7 @@ export const LANGS = {
       { word:'ระวัง', rom:'rawang', mean:'Vorsicht', cat:'Begrüßung', attr:'mid', ex:'ระวังรถนะ', exMean:'Pass auf das Auto auf' },
       { word:'สบายดีไหม', rom:'sabai dee mai', mean:'Wie geht es dir?', cat:'Begrüßung', attr:'mid', ex:'คุณสบายดีไหม', exMean:'Geht es dir gut?' },
 
+      /* ---------- THAI: Zahlen (17 Wörter) ---------- */
       { word:'ศูนย์', rom:'sun', mean:'null', cat:'Zahlen', attr:'mid', ex:'ศูนย์ถึงเก้า', exMean:'Null bis neun' },
       { word:'หนึ่ง', rom:'nueng', mean:'eins', cat:'Zahlen', attr:'low', ex:'ฉันมีหนึ่งคน', exMean:'Ich habe eine Person' },
       { word:'สอง', rom:'song', mean:'zwei', cat:'Zahlen', attr:'rising', ex:'สองคนครับ', exMean:'Zwei Personen' },
@@ -34,6 +48,7 @@ export const LANGS = {
       { word:'พัน', rom:'phan', mean:'tausend', cat:'Zahlen', attr:'mid', ex:'หนึ่งพันบาท', exMean:'Eintausend Baht' },
       { word:'ครึ่ง', rom:'khrueng', mean:'halb', cat:'Zahlen', attr:'falling', ex:'ครึ่งชั่วโมง', exMean:'Eine halbe Stunde' },
 
+      /* ---------- THAI: Essen (25 Wörter) ---------- */
       { word:'ข้าว', rom:'khao', mean:'Reis', cat:'Essen', attr:'falling', ex:'ข้าวผัดอร่อยมาก', exMean:'Gebratener Reis ist sehr lecker' },
       { word:'น้ำ', rom:'nam', mean:'Wasser', cat:'Essen', attr:'falling', ex:'ขอน้ำหนึ่งแก้ว', exMean:'Ein Glas Wasser bitte' },
       { word:'ไก่', rom:'kai', mean:'Hähnchen', cat:'Essen', attr:'low', ex:'ไก่ผัดขิง', exMean:'Hähnchen mit Ingwer' },
@@ -60,6 +75,7 @@ export const LANGS = {
       { word:'ช้อน', rom:'chon', mean:'Löffel', cat:'Essen', attr:'high', ex:'ช้อนส้อม', exMean:'Löffel und Gabel' },
       { word:'แก้ว', rom:'kaeo', mean:'Glas', cat:'Essen', attr:'falling', ex:'แก้วน้ำ', exMean:'Wasserglas' },
 
+      /* ---------- THAI: Verben (25 Wörter) ---------- */
       { word:'ไป', rom:'pai', mean:'gehen', cat:'Verben', attr:'mid', ex:'ไปตลาดกัน', exMean:'Gehen wir zum Markt' },
       { word:'มา', rom:'ma', mean:'kommen', cat:'Verben', attr:'mid', ex:'มานี่ครับ', exMean:'Komm hierher' },
       { word:'กิน', rom:'kin', mean:'essen', cat:'Verben', attr:'mid', ex:'กินข้าวกัน', exMean:'Lass uns essen' },
@@ -86,6 +102,7 @@ export const LANGS = {
       { word:'ปิด', rom:'pit', mean:'schließen', cat:'Verben', attr:'low', ex:'ปิดร้าน', exMean:'Den Laden schließen' },
       { word:'อยู่', rom:'yu', mean:'sein / wohnen', cat:'Verben', attr:'low', ex:'ฉันอยู่บ้าน', exMean:'Ich bin zu Hause' },
 
+      /* ---------- THAI: Orte (20 Wörter) ---------- */
       { word:'บ้าน', rom:'ban', mean:'Haus', cat:'Orte', attr:'falling', ex:'บ้านของฉันอยู่ที่นี่', exMean:'Mein Haus ist hier' },
       { word:'โรงแรม', rom:'rongraem', mean:'Hotel', cat:'Orte', attr:'mid', ex:'โรงแรมอยู่ใกล้ไหม', exMean:'Ist das Hotel in der Nähe?' },
       { word:'ตลาด', rom:'talat', mean:'Markt', cat:'Orte', attr:'low', ex:'ตลาดเปิดกี่โมง', exMean:'Wann öffnet der Markt?' },
@@ -106,65 +123,72 @@ export const LANGS = {
       { word:'สำนักงาน', rom:'samnakngan', mean:'Büro', cat:'Orte', attr:'mid', ex:'สำนักงานอยู่ชั้นสาม', exMean:'Das Büro ist im dritten Stock' },
       { word:'ร้านหนังสือ', rom:'ran nangsue', mean:'Buchladen', cat:'Orte', attr:'rising', ex:'ร้านหนังสือเปิดแล้ว', exMean:'Der Buchladen ist offen' },
       { word:'ชายหาด', rom:'chai hat', mean:'Strand', cat:'Orte', attr:'mid', ex:'ชายหาดสวยมาก', exMean:'Der Strand ist sehr schön' },
-{ word:'พ่อ', rom:'pho', mean:'Vater', cat:'Familie', attr:'falling', ex:'พ่อทำงานหนัก', exMean:'Vater arbeitet hart' },
-{ word:'แม่', rom:'mae', mean:'Mutter', cat:'Familie', attr:'falling', ex:'แม่ทำอาหารเก่ง', exMean:'Mutter kocht gut' },
-{ word:'พี่ชาย', rom:'phi chai', mean:'älterer Bruder', cat:'Familie', attr:'mid', ex:'พี่ชายของฉันเรียน', exMean:'Mein älterer Bruder lernt' },
-{ word:'น้องชาย', rom:'nong chai', mean:'jüngerer Bruder', cat:'Familie', attr:'high', ex:'น้องชายเล่นเกม', exMean:'Der jüngere Bruder spielt' },
-{ word:'พี่สาว', rom:'phi sao', mean:'ältere Schwester', cat:'Familie', attr:'falling', ex:'พี่สาวทำงานที่กรุงเทพ', exMean:'Meine ältere Schwester arbeitet in Bangkok' },
-{ word:'น้องสาว', rom:'nong sao', mean:'jüngere Schwester', cat:'Familie', attr:'falling', ex:'น้องสาวชอบร้องเพลง', exMean:'Die jüngere Schwester singt gern' },
-{ word:'ลูก', rom:'luk', mean:'Kind', cat:'Familie', attr:'high', ex:'ลูกสองคน', exMean:'Zwei Kinder' },
-{ word:'ครอบครัว', rom:'khropkhrua', mean:'Familie', cat:'Familie', attr:'mid', ex:'ครอบครัวมีความสุข', exMean:'Die Familie ist glücklich' },
-{ word:'ปู่', rom:'pu', mean:'Großvater', cat:'Familie', attr:'low', ex:'ปู่อ่านหนังสือ', exMean:'Großvater liest ein Buch' },
-{ word:'ย่า', rom:'ya', mean:'Großmutter', cat:'Familie', attr:'falling', ex:'ย่าทำขนม', exMean:'Großmutter macht Süßigkeiten' },
 
-{ word:'รถ', rom:'rot', mean:'Auto', cat:'Reisen', attr:'high', ex:'รถอยู่หน้าบ้าน', exMean:'Das Auto steht vor dem Haus' },
-{ word:'รถเมล์', rom:'rot me', mean:'Bus', cat:'Reisen', attr:'mid', ex:'รถเมล์มาสาย', exMean:'Der Bus kommt spät' },
-{ word:'แท็กซี่', rom:'thaek si', mean:'Taxi', cat:'Reisen', attr:'falling', ex:'เรียกแท็กซี่หน่อย', exMean:'Ruf bitte ein Taxi' },
-{ word:'เครื่องบิน', rom:'khrueng bin', mean:'Flugzeug', cat:'Reisen', attr:'mid', ex:'เครื่องบินบินสูง', exMean:'Das Flugzeug fliegt hoch' },
-{ word:'เรือ', rom:'ruea', mean:'Boot', cat:'Reisen', attr:'mid', ex:'เรือข้ามแม่น้ำ', exMean:'Das Boot überquert den Fluss' },
-{ word:'ตั๋ว', rom:'tua', mean:'Ticket', cat:'Reisen', attr:'low', ex:'ซื้อตั๋วหนึ่งใบ', exMean:'Ein Ticket kaufen' },
-{ word:'กระเป๋าเดินทาง', rom:'krapao doen thang', mean:'Reisegepäck', cat:'Reisen', attr:'low', ex:'กระเป๋าเดินทางหนัก', exMean:'Das Gepäck ist schwer' },
-{ word:'แผนที่', rom:'phaen thi', mean:'Landkarte', cat:'Reisen', attr:'mid', ex:'ดูแผนที่ก่อน', exMean:'Schau zuerst auf die Karte' },
-{ word:'ทะเล', rom:'thale', mean:'Meer', cat:'Reisen', attr:'mid', ex:'ทะเลสวยมาก', exMean:'Das Meer ist sehr schön' },
-{ word:'ภูเขา', rom:'phu khao', mean:'Berg', cat:'Reisen', attr:'rising', ex:'ภูเขาสูง', exMean:'Der Berg ist hoch' },
+      /* ---------- THAI: Familie (10 Wörter) ---------- */
+      { word:'พ่อ', rom:'pho', mean:'Vater', cat:'Familie', attr:'falling', ex:'พ่อทำงานหนัก', exMean:'Vater arbeitet hart' },
+      { word:'แม่', rom:'mae', mean:'Mutter', cat:'Familie', attr:'falling', ex:'แม่ทำอาหารเก่ง', exMean:'Mutter kocht gut' },
+      { word:'พี่ชาย', rom:'phi chai', mean:'älterer Bruder', cat:'Familie', attr:'mid', ex:'พี่ชายของฉันเรียน', exMean:'Mein älterer Bruder lernt' },
+      { word:'น้องชาย', rom:'nong chai', mean:'jüngerer Bruder', cat:'Familie', attr:'high', ex:'น้องชายเล่นเกม', exMean:'Der jüngere Bruder spielt' },
+      { word:'พี่สาว', rom:'phi sao', mean:'ältere Schwester', cat:'Familie', attr:'falling', ex:'พี่สาวทำงานที่กรุงเทพ', exMean:'Meine ältere Schwester arbeitet in Bangkok' },
+      { word:'น้องสาว', rom:'nong sao', mean:'jüngere Schwester', cat:'Familie', attr:'falling', ex:'น้องสาวชอบร้องเพลง', exMean:'Die jüngere Schwester singt gern' },
+      { word:'ลูก', rom:'luk', mean:'Kind', cat:'Familie', attr:'high', ex:'ลูกสองคน', exMean:'Zwei Kinder' },
+      { word:'ครอบครัว', rom:'khropkhrua', mean:'Familie', cat:'Familie', attr:'mid', ex:'ครอบครัวมีความสุข', exMean:'Die Familie ist glücklich' },
+      { word:'ปู่', rom:'pu', mean:'Großvater', cat:'Familie', attr:'low', ex:'ปู่อ่านหนังสือ', exMean:'Großvater liest ein Buch' },
+      { word:'ย่า', rom:'ya', mean:'Großmutter', cat:'Familie', attr:'falling', ex:'ย่าทำขนม', exMean:'Großmutter macht Süßigkeiten' },
 
-{ word:'วันนี้', rom:'wan ni', mean:'heute', cat:'Zeit', attr:'mid', ex:'วันนี้อากาศดี', exMean:'Heute ist das Wetter schön' },
-{ word:'พรุ่งนี้', rom:'phrung ni', mean:'morgen', cat:'Zeit', attr:'falling', ex:'พรุ่งนี้เจอกัน', exMean:'Morgen sehen wir uns' },
-{ word:'เมื่อวาน', rom:'muea wan', mean:'gestern', cat:'Zeit', attr:'mid', ex:'เมื่อวานฝนตก', exMean:'Gestern hat es geregnet' },
-{ word:'เช้า', rom:'chao', mean:'Morgen (Tageszeit)', cat:'Zeit', attr:'falling', ex:'ตอนเช้าตื่นแต่เช้า', exMean:'Am Morgen früh aufstehen' },
-{ word:'บ่าย', rom:'bai', mean:'Nachmittag', cat:'Zeit', attr:'low', ex:'บ่ายนี้ร้อน', exMean:'Heute Nachmittag ist es heiß' },
-{ word:'เย็น', rom:'yen', mean:'Abend', cat:'Zeit', attr:'mid', ex:'ตอนเย็นไปเดินเล่น', exMean:'Am Abend spazieren gehen' },
-{ word:'คืน', rom:'khuen', mean:'Nacht', cat:'Zeit', attr:'mid', ex:'กลางคืนเงียบมาก', exMean:'Die Nacht ist sehr ruhig' },
-{ word:'ชั่วโมง', rom:'chua mong', mean:'Stunde', cat:'Zeit', attr:'mid', ex:'รอหนึ่งชั่วโมง', exMean:'Eine Stunde warten' },
-{ word:'นาที', rom:'na thi', mean:'Minute', cat:'Zeit', attr:'mid', ex:'อีกห้านาที', exMean:'Noch fünf Minuten' },
-{ word:'สัปดาห์', rom:'sapda', mean:'Woche', cat:'Zeit', attr:'low', ex:'สัปดาห์หน้าสอบ', exMean:'Nächste Woche ist die Prüfung' },
+      /* ---------- THAI: Reisen (10 Wörter) ---------- */
+      { word:'รถ', rom:'rot', mean:'Auto', cat:'Reisen', attr:'high', ex:'รถอยู่หน้าบ้าน', exMean:'Das Auto steht vor dem Haus' },
+      { word:'รถเมล์', rom:'rot me', mean:'Bus', cat:'Reisen', attr:'mid', ex:'รถเมล์มาสาย', exMean:'Der Bus kommt spät' },
+      { word:'แท็กซี่', rom:'thaek si', mean:'Taxi', cat:'Reisen', attr:'falling', ex:'เรียกแท็กซี่หน่อย', exMean:'Ruf bitte ein Taxi' },
+      { word:'เครื่องบิน', rom:'khrueng bin', mean:'Flugzeug', cat:'Reisen', attr:'mid', ex:'เครื่องบินบินสูง', exMean:'Das Flugzeug fliegt hoch' },
+      { word:'เรือ', rom:'ruea', mean:'Boot', cat:'Reisen', attr:'mid', ex:'เรือข้ามแม่น้ำ', exMean:'Das Boot überquert den Fluss' },
+      { word:'ตั๋ว', rom:'tua', mean:'Ticket', cat:'Reisen', attr:'low', ex:'ซื้อตั๋วหนึ่งใบ', exMean:'Ein Ticket kaufen' },
+      { word:'กระเป๋าเดินทาง', rom:'krapao doen thang', mean:'Reisegepäck', cat:'Reisen', attr:'low', ex:'กระเป๋าเดินทางหนัก', exMean:'Das Gepäck ist schwer' },
+      { word:'แผนที่', rom:'phaen thi', mean:'Landkarte', cat:'Reisen', attr:'mid', ex:'ดูแผนที่ก่อน', exMean:'Schau zuerst auf die Karte' },
+      { word:'ทะเล', rom:'thale', mean:'Meer', cat:'Reisen', attr:'mid', ex:'ทะเลสวยมาก', exMean:'Das Meer ist sehr schön' },
+      { word:'ภูเขา', rom:'phu khao', mean:'Berg', cat:'Reisen', attr:'rising', ex:'ภูเขาสูง', exMean:'Der Berg ist hoch' },
 
-{ word:'อากาศ', rom:'akat', mean:'Wetter', cat:'Wetter', attr:'low', ex:'อากาศวันนี้ร้อน', exMean:'Das Wetter ist heute heiß' },
-{ word:'ร้อน', rom:'ron', mean:'heiß', cat:'Wetter', attr:'falling', ex:'น้ำร้อนมาก', exMean:'Das Wasser ist sehr heiß' },
-{ word:'หนาว', rom:'nao', mean:'kalt', cat:'Wetter', attr:'rising', ex:'เมืองไทยไม่หนาว', exMean:'In Thailand ist es nicht kalt' },
-{ word:'ฝนตก', rom:'fon tok', mean:'es regnet', cat:'Wetter', attr:'rising', ex:'ฝนตกหนัก', exMean:'Es regnet stark' },
-{ word:'ลม', rom:'lom', mean:'Wind', cat:'Wetter', attr:'mid', ex:'ลมแรงมาก', exMean:'Der Wind ist sehr stark' },
-{ word:'แดด', rom:'daet', mean:'Sonne', cat:'Wetter', attr:'low', ex:'แดดจัด', exMean:'Die Sonne brennt' },
-{ word:'เมฆ', rom:'mek', mean:'Wolke', cat:'Wetter', attr:'falling', ex:'ท้องฟ้ามีเมฆ', exMean:'Am Himmel sind Wolken' },
-{ word:'ท้องฟ้า', rom:'thong fa', mean:'Himmel', cat:'Wetter', attr:'falling', ex:'ท้องฟ้าสีฟ้า', exMean:'Der Himmel ist blau' },
-{ word:'ดอกไม้', rom:'dok mai', mean:'Blume', cat:'Wetter', attr:'low', ex:'ดอกไม้หอม', exMean:'Die Blume duftet' },
-{ word:'ต้นไม้', rom:'ton mai', mean:'Baum', cat:'Wetter', attr:'mid', ex:'ต้นไม้สูงมาก', exMean:'Der Baum ist sehr hoch' },
+      /* ---------- THAI: Zeit (10 Wörter) ---------- */
+      { word:'วันนี้', rom:'wan ni', mean:'heute', cat:'Zeit', attr:'mid', ex:'วันนี้อากาศดี', exMean:'Heute ist das Wetter schön' },
+      { word:'พรุ่งนี้', rom:'phrung ni', mean:'morgen', cat:'Zeit', attr:'falling', ex:'พรุ่งนี้เจอกัน', exMean:'Morgen sehen wir uns' },
+      { word:'เมื่อวาน', rom:'muea wan', mean:'gestern', cat:'Zeit', attr:'mid', ex:'เมื่อวานฝนตก', exMean:'Gestern hat es geregnet' },
+      { word:'เช้า', rom:'chao', mean:'Morgen (Tageszeit)', cat:'Zeit', attr:'falling', ex:'ตอนเช้าตื่นแต่เช้า', exMean:'Am Morgen früh aufstehen' },
+      { word:'บ่าย', rom:'bai', mean:'Nachmittag', cat:'Zeit', attr:'low', ex:'บ่ายนี้ร้อน', exMean:'Heute Nachmittag ist es heiß' },
+      { word:'เย็น', rom:'yen', mean:'Abend', cat:'Zeit', attr:'mid', ex:'ตอนเย็นไปเดินเล่น', exMean:'Am Abend spazieren gehen' },
+      { word:'คืน', rom:'khuen', mean:'Nacht', cat:'Zeit', attr:'mid', ex:'กลางคืนเงียบมาก', exMean:'Die Nacht ist sehr ruhig' },
+      { word:'ชั่วโมง', rom:'chua mong', mean:'Stunde', cat:'Zeit', attr:'mid', ex:'รอหนึ่งชั่วโมง', exMean:'Eine Stunde warten' },
+      { word:'นาที', rom:'na thi', mean:'Minute', cat:'Zeit', attr:'mid', ex:'อีกห้านาที', exMean:'Noch fünf Minuten' },
+      { word:'สัปดาห์', rom:'sapda', mean:'Woche', cat:'Zeit', attr:'low', ex:'สัปดาห์หน้าสอบ', exMean:'Nächste Woche ist die Prüfung' },
 
-{ word:'หัว', rom:'hua', mean:'Kopf', cat:'Körper', attr:'rising', ex:'ปวดหัว', exMean:'Kopfschmerzen haben' },
-{ word:'ตา', rom:'ta', mean:'Auge', cat:'Körper', attr:'mid', ex:'ตาสวย', exMean:'Schöne Augen' },
-{ word:'หู', rom:'hu', mean:'Ohr', cat:'Körper', attr:'rising', ex:'หูได้ยินชัด', exMean:'Das Ohr hört gut' },
-{ word:'จมูก', rom:'chamuk', mean:'Nase', cat:'Körper', attr:'low', ex:'จมูกแดง', exMean:'Rote Nase' },
-{ word:'ปาก', rom:'pak', mean:'Mund', cat:'Körper', attr:'low', ex:'ปากแห้ง', exMean:'Trockener Mund' },
-{ word:'มือ', rom:'mue', mean:'Hand', cat:'Körper', attr:'mid', ex:'ล้างมือก่อนกิน', exMean:'Hände vor dem Essen waschen' },
-{ word:'เท้า', rom:'thao', mean:'Fuß', cat:'Körper', attr:'falling', ex:'เท้าเจ็บ', exMean:'Der Fuß tut weh' },
-{ word:'ตัว', rom:'tua', mean:'Körper', cat:'Körper', attr:'mid', ex:'ตัวร้อน', exMean:'Fieber haben' },
-{ word:'ปวด', rom:'puat', mean:'Schmerzen haben', cat:'Körper', attr:'low', ex:'ปวดท้อง', exMean:'Bauchschmerzen haben' },
-{ word:'ยา', rom:'ya', mean:'Medizin', cat:'Körper', attr:'mid', ex:'กินยาหลังอาหาร', exMean:'Medizin nach dem Essen nehmen' },
+      /* ---------- THAI: Wetter (10 Wörter) ---------- */
+      { word:'อากาศ', rom:'akat', mean:'Wetter', cat:'Wetter', attr:'low', ex:'อากาศวันนี้ร้อน', exMean:'Das Wetter ist heute heiß' },
+      { word:'ร้อน', rom:'ron', mean:'heiß', cat:'Wetter', attr:'falling', ex:'น้ำร้อนมาก', exMean:'Das Wasser ist sehr heiß' },
+      { word:'หนาว', rom:'nao', mean:'kalt', cat:'Wetter', attr:'rising', ex:'เมืองไทยไม่หนาว', exMean:'In Thailand ist es nicht kalt' },
+      { word:'ฝนตก', rom:'fon tok', mean:'es regnet', cat:'Wetter', attr:'rising', ex:'ฝนตกหนัก', exMean:'Es regnet stark' },
+      { word:'ลม', rom:'lom', mean:'Wind', cat:'Wetter', attr:'mid', ex:'ลมแรงมาก', exMean:'Der Wind ist sehr stark' },
+      { word:'แดด', rom:'daet', mean:'Sonne', cat:'Wetter', attr:'low', ex:'แดดจัด', exMean:'Die Sonne brennt' },
+      { word:'เมฆ', rom:'mek', mean:'Wolke', cat:'Wetter', attr:'falling', ex:'ท้องฟ้ามีเมฆ', exMean:'Am Himmel sind Wolken' },
+      { word:'ท้องฟ้า', rom:'thong fa', mean:'Himmel', cat:'Wetter', attr:'falling', ex:'ท้องฟ้าสีฟ้า', exMean:'Der Himmel ist blau' },
+      { word:'ดอกไม้', rom:'dok mai', mean:'Blume', cat:'Wetter', attr:'low', ex:'ดอกไม้หอม', exMean:'Die Blume duftet' },
+      { word:'ต้นไม้', rom:'ton mai', mean:'Baum', cat:'Wetter', attr:'mid', ex:'ต้นไม้สูงมาก', exMean:'Der Baum ist sehr hoch' },
+
+      /* ---------- THAI: Körper (10 Wörter) ---------- */
+      { word:'หัว', rom:'hua', mean:'Kopf', cat:'Körper', attr:'rising', ex:'ปวดหัว', exMean:'Kopfschmerzen haben' },
+      { word:'ตา', rom:'ta', mean:'Auge', cat:'Körper', attr:'mid', ex:'ตาสวย', exMean:'Schöne Augen' },
+      { word:'หู', rom:'hu', mean:'Ohr', cat:'Körper', attr:'rising', ex:'หูได้ยินชัด', exMean:'Das Ohr hört gut' },
+      { word:'จมูก', rom:'chamuk', mean:'Nase', cat:'Körper', attr:'low', ex:'จมูกแดง', exMean:'Rote Nase' },
+      { word:'ปาก', rom:'pak', mean:'Mund', cat:'Körper', attr:'low', ex:'ปากแห้ง', exMean:'Trockener Mund' },
+      { word:'มือ', rom:'mue', mean:'Hand', cat:'Körper', attr:'mid', ex:'ล้างมือก่อนกิน', exMean:'Hände vor dem Essen waschen' },
+      { word:'เท้า', rom:'thao', mean:'Fuß', cat:'Körper', attr:'falling', ex:'เท้าเจ็บ', exMean:'Der Fuß tut weh' },
+      { word:'ตัว', rom:'tua', mean:'Körper', cat:'Körper', attr:'mid', ex:'ตัวร้อน', exMean:'Fieber haben' },
+      { word:'ปวด', rom:'puat', mean:'Schmerzen haben', cat:'Körper', attr:'low', ex:'ปวดท้อง', exMean:'Bauchschmerzen haben' },
+      { word:'ยา', rom:'ya', mean:'Medizin', cat:'Körper', attr:'mid', ex:'กินยาหลังอาหาร', exMean:'Medizin nach dem Essen nehmen' },
     ]
   },
   german: {
     ui: 'th', speech: 'de-DE', brandTag: 'DEUTSCH', title: 'ลุยเยอรมัน!',
     vocab: [
+      /* ---------- DEUTSCH: der (28 Nomen) ---------- */
       { word:'der Hund', rom:'', mean:'สุนัข', cat:'der', attr:'der', ex:'Der Hund bellt.', exMean:'สุนัขเห่า' },
       { word:'der Tisch', rom:'', mean:'โต๊ะ', cat:'der', attr:'der', ex:'Der Tisch ist aus Holz.', exMean:'โต๊ะทำจากไม้' },
       { word:'der Stuhl', rom:'', mean:'เก้าอี้', cat:'der', attr:'der', ex:'Der Stuhl ist bequem.', exMean:'เก้าอี้นั่งสบาย' },
@@ -183,7 +207,18 @@ export const LANGS = {
       { word:'der Kaffee', rom:'', mean:'กาแฟ', cat:'der', attr:'der', ex:'Der Kaffee ist heiß.', exMean:'กาแฟร้อน' },
       { word:'der Ball', rom:'', mean:'ลูกบอล', cat:'der', attr:'der', ex:'Der Ball ist rund.', exMean:'ลูกบอลกลม' },
       { word:'der Baum', rom:'', mean:'ต้นไม้', cat:'der', attr:'der', ex:'Der Baum ist groß.', exMean:'ต้นไม้ใหญ่' },
+      { word:'der Schüler', rom:'', mean:'นักเรียน', cat:'der', attr:'der', ex:'Der Schüler lernt.', exMean:'นักเรียนเรียน' },
+      { word:'der Kellner', rom:'', mean:'พนักงานเสิร์ฟ', cat:'der', attr:'der', ex:'Der Kellner bringt das Essen.', exMean:'พนักงานเสิร์ฟนำอาหารมา' },
+      { word:'der Koch', rom:'', mean:'พ่อครัว', cat:'der', attr:'der', ex:'Der Koch kocht gut.', exMean:'พ่อครัวทำอาหารเก่ง' },
+      { word:'der Markt', rom:'', mean:'ตลาด', cat:'der', attr:'der', ex:'Der Markt ist voll.', exMean:'ตลาดคนเยอะ' },
+      { word:'der Platz', rom:'', mean:'ลาน / ที่นั่ง', cat:'der', attr:'der', ex:'Der Platz ist frei.', exMean:'ที่นั่งว่าง' },
+      { word:'der Garten', rom:'', mean:'สวน', cat:'der', attr:'der', ex:'Der Garten ist schön.', exMean:'สวนสวย' },
+      { word:'der Wald', rom:'', mean:'ป่า', cat:'der', attr:'der', ex:'Der Wald ist ruhig.', exMean:'ป่าเงียบ' },
+      { word:'der Berg', rom:'', mean:'ภูเขา', cat:'der', attr:'der', ex:'Der Berg ist hoch.', exMean:'ภูเขาสูง' },
+      { word:'der Fluss', rom:'', mean:'แม่น้ำ', cat:'der', attr:'der', ex:'Der Fluss ist lang.', exMean:'แม่น้ำยาว' },
+      { word:'der Winter', rom:'', mean:'ฤดูหนาว', cat:'der', attr:'der', ex:'Der Winter ist kalt.', exMean:'ฤดูหนาวหนาว' },
 
+      /* ---------- DEUTSCH: die (28 Nomen) ---------- */
       { word:'die Katze', rom:'', mean:'แมว', cat:'die', attr:'die', ex:'Die Katze schläft.', exMean:'แมวนอนหลับ' },
       { word:'die Frau', rom:'', mean:'ผู้หญิง', cat:'die', attr:'die', ex:'Die Frau liest.', exMean:'ผู้หญิงกำลังอ่าน' },
       { word:'die Tür', rom:'', mean:'ประตู', cat:'die', attr:'die', ex:'Die Tür ist offen.', exMean:'ประตูเปิดอยู่' },
@@ -202,7 +237,18 @@ export const LANGS = {
       { word:'die Uhr', rom:'', mean:'นาฬิกา', cat:'die', attr:'die', ex:'Die Uhr ist alt.', exMean:'นาฬิกาเก่า' },
       { word:'die Nacht', rom:'', mean:'กลางคืน', cat:'die', attr:'die', ex:'Die Nacht ist still.', exMean:'กลางคืนเงียบ' },
       { word:'die Woche', rom:'', mean:'สัปดาห์', cat:'die', attr:'die', ex:'Die Woche ist kurz.', exMean:'สัปดาห์สั้น' },
+      { word:'die Brücke', rom:'', mean:'สะพาน', cat:'die', attr:'die', ex:'Die Brücke ist alt.', exMean:'สะพานเก่า' },
+      { word:'die Insel', rom:'', mean:'เกาะ', cat:'die', attr:'die', ex:'Die Insel ist klein.', exMean:'เกาะเล็ก' },
+      { word:'die Reise', rom:'', mean:'การเดินทาง', cat:'die', attr:'die', ex:'Die Reise ist schön.', exMean:'การเดินทางสวยงาม' },
+      { word:'die Karte', rom:'', mean:'แผนที่ / บัตร', cat:'die', attr:'die', ex:'Die Karte kostet Geld.', exMean:'แผนที่มีราคา' },
+      { word:'die Frage', rom:'', mean:'คำถาม', cat:'die', attr:'die', ex:'Die Frage ist schwer.', exMean:'คำถามยาก' },
+      { word:'die Antwort', rom:'', mean:'คำตอบ', cat:'die', attr:'die', ex:'Die Antwort ist richtig.', exMean:'คำตอบถูก' },
+      { word:'die Sprache', rom:'', mean:'ภาษา', cat:'die', attr:'die', ex:'Die Sprache ist schön.', exMean:'ภาษาสวย' },
+      { word:'die Arbeit', rom:'', mean:'งาน', cat:'die', attr:'die', ex:'Die Arbeit ist schwer.', exMean:'งานหนัก' },
+      { word:'die Familie', rom:'', mean:'ครอบครัว', cat:'die', attr:'die', ex:'Die Familie ist groß.', exMean:'ครอบครัวใหญ่' },
+      { word:'die Freundin', rom:'', mean:'เพื่อนหญิง', cat:'die', attr:'die', ex:'Die Freundin kommt.', exMean:'เพื่อนหญิงมา' },
 
+      /* ---------- DEUTSCH: das (28 Nomen) ---------- */
       { word:'das Haus', rom:'', mean:'บ้าน', cat:'das', attr:'das', ex:'Das Haus ist groß.', exMean:'บ้านหลังใหญ่' },
       { word:'das Buch', rom:'', mean:'หนังสือ', cat:'das', attr:'das', ex:'Das Buch ist interessant.', exMean:'หนังสือเล่มนี้น่าสนใจ' },
       { word:'das Wasser', rom:'', mean:'น้ำ', cat:'das', attr:'das', ex:'Das Wasser ist kalt.', exMean:'น้ำเย็น' },
@@ -221,89 +267,73 @@ export const LANGS = {
       { word:'das Eis', rom:'', mean:'ไอศกรีม', cat:'das', attr:'das', ex:'Das Eis ist kalt.', exMean:'ไอศกรีมเย็น' },
       { word:'das Licht', rom:'', mean:'แสงไฟ', cat:'das', attr:'das', ex:'Das Licht ist an.', exMean:'แสงไฟเปิดอยู่' },
       { word:'das Jahr', rom:'', mean:'ปี', cat:'das', attr:'das', ex:'Das Jahr ist lang.', exMean:'ปีนั้นยาว' },
-{ word:'der Schüler', rom:'', mean:'นักเรียน', cat:'der', attr:'der', ex:'Der Schüler lernt.', exMean:'นักเรียนเรียน' },
-{ word:'der Kellner', rom:'', mean:'พนักงานเสิร์ฟ', cat:'der', attr:'der', ex:'Der Kellner bringt das Essen.', exMean:'พนักงานเสิร์ฟนำอาหารมา' },
-{ word:'der Koch', rom:'', mean:'พ่อครัว', cat:'der', attr:'der', ex:'Der Koch kocht gut.', exMean:'พ่อครัวทำอาหารเก่ง' },
-{ word:'der Markt', rom:'', mean:'ตลาด', cat:'der', attr:'der', ex:'Der Markt ist voll.', exMean:'ตลาดคนเยอะ' },
-{ word:'der Platz', rom:'', mean:'ลาน / ที่นั่ง', cat:'der', attr:'der', ex:'Der Platz ist frei.', exMean:'ที่นั่งว่าง' },
-{ word:'der Garten', rom:'', mean:'สวน', cat:'der', attr:'der', ex:'Der Garten ist schön.', exMean:'สวนสวย' },
-{ word:'der Wald', rom:'', mean:'ป่า', cat:'der', attr:'der', ex:'Der Wald ist ruhig.', exMean:'ป่าเงียบ' },
-{ word:'der Berg', rom:'', mean:'ภูเขา', cat:'der', attr:'der', ex:'Der Berg ist hoch.', exMean:'ภูเขาสูง' },
-{ word:'der Fluss', rom:'', mean:'แม่น้ำ', cat:'der', attr:'der', ex:'Der Fluss ist lang.', exMean:'แม่น้ำยาว' },
-{ word:'der Winter', rom:'', mean:'ฤดูหนาว', cat:'der', attr:'der', ex:'Der Winter ist kalt.', exMean:'ฤดูหนาวหนาว' },
+      { word:'das Dorf', rom:'', mean:'หมู่บ้าน', cat:'das', attr:'das', ex:'Das Dorf ist klein.', exMean:'หมู่บ้านเล็ก' },
+      { word:'das Land', rom:'', mean:'ประเทศ / ชนบท', cat:'das', attr:'das', ex:'Das Land ist groß.', exMean:'ประเทศใหญ่' },
+      { word:'das Meer', rom:'', mean:'ทะเล', cat:'das', attr:'das', ex:'Das Meer ist blau.', exMean:'ทะเลสีฟ้า' },
+      { word:'das Wetter', rom:'', mean:'อากาศ', cat:'das', attr:'das', ex:'Das Wetter ist gut.', exMean:'อากาศดี' },
+      { word:'das Frühstück', rom:'', mean:'อาหารเช้า', cat:'das', attr:'das', ex:'Das Frühstück ist fertig.', exMean:'อาหารเช้าพร้อม' },
+      { word:'das Mittagessen', rom:'', mean:'อาหารกลางวัน', cat:'das', attr:'das', ex:'Das Mittagessen ist warm.', exMean:'อาหารกลางวันอุ่น' },
+      { word:'das Abendessen', rom:'', mean:'อาหารเย็น', cat:'das', attr:'das', ex:'Das Abendessen ist leicht.', exMean:'อาหารเย็นเบา' },
+      { word:'das Getränk', rom:'', mean:'เครื่องดื่ม', cat:'das', attr:'das', ex:'Das Getränk ist kalt.', exMean:'เครื่องดื่มเย็น' },
+      { word:'das Geschenk', rom:'', mean:'ของขวัญ', cat:'das', attr:'das', ex:'Das Geschenk ist schön.', exMean:'ของขวัญสวย' },
+      { word:'das Fest', rom:'', mean:'งานเลี้ยง / เทศกาล', cat:'das', attr:'das', ex:'Das Fest ist lustig.', exMean:'เทศกาลสนุก' },
 
-{ word:'die Brücke', rom:'', mean:'สะพาน', cat:'die', attr:'die', ex:'Die Brücke ist alt.', exMean:'สะพานเก่า' },
-{ word:'die Insel', rom:'', mean:'เกาะ', cat:'die', attr:'die', ex:'Die Insel ist klein.', exMean:'เกาะเล็ก' },
-{ word:'die Reise', rom:'', mean:'การเดินทาง', cat:'die', attr:'die', ex:'Die Reise ist schön.', exMean:'การเดินทางสวยงาม' },
-{ word:'die Karte', rom:'', mean:'แผนที่ / บัตร', cat:'die', attr:'die', ex:'Die Karte kostet Geld.', exMean:'แผนที่มีราคา' },
-{ word:'die Frage', rom:'', mean:'คำถาม', cat:'die', attr:'die', ex:'Die Frage ist schwer.', exMean:'คำถามยาก' },
-{ word:'die Antwort', rom:'', mean:'คำตอบ', cat:'die', attr:'die', ex:'Die Antwort ist richtig.', exMean:'คำตอบถูก' },
-{ word:'die Sprache', rom:'', mean:'ภาษา', cat:'die', attr:'die', ex:'Die Sprache ist schön.', exMean:'ภาษาสวย' },
-{ word:'die Arbeit', rom:'', mean:'งาน', cat:'die', attr:'die', ex:'Die Arbeit ist schwer.', exMean:'งานหนัก' },
-{ word:'die Familie', rom:'', mean:'ครอบครัว', cat:'die', attr:'die', ex:'Die Familie ist groß.', exMean:'ครอบครัวใหญ่' },
-{ word:'die Freundin', rom:'', mean:'เพื่อนหญิง', cat:'die', attr:'die', ex:'Die Freundin kommt.', exMean:'เพื่อนหญิงมา' },
+      /* ---------- DEUTSCH: Verben (12 Wörter, ohne Artikel) ---------- */
+      { word:'gehen', rom:'', mean:'ไป', cat:'Verben', attr:'', ex:'Ich gehe nach Hause.', exMean:'ฉันไปบ้าน' },
+      { word:'kommen', rom:'', mean:'มา', cat:'Verben', attr:'', ex:'Er kommt morgen.', exMean:'เขามาพรุ่งนี้' },
+      { word:'essen', rom:'', mean:'กิน', cat:'Verben', attr:'', ex:'Wir essen Reis.', exMean:'เรากินข้าว' },
+      { word:'trinken', rom:'', mean:'ดื่ม', cat:'Verben', attr:'', ex:'Sie trinkt Wasser.', exMean:'เธอดื่มน้ำ' },
+      { word:'schlafen', rom:'', mean:'นอนหลับ', cat:'Verben', attr:'', ex:'Das Kind schläft.', exMean:'เด็กนอนหลับ' },
+      { word:'arbeiten', rom:'', mean:'ทำงาน', cat:'Verben', attr:'', ex:'Ich arbeite viel.', exMean:'ฉันทำงานเยอะ' },
+      { word:'lernen', rom:'', mean:'เรียน', cat:'Verben', attr:'', ex:'Wir lernen Deutsch.', exMean:'เราเรียนภาษาเยอรมัน' },
+      { word:'lesen', rom:'', mean:'อ่าน', cat:'Verben', attr:'', ex:'Er liest ein Buch.', exMean:'เขาอ่านหนังสือ' },
+      { word:'schreiben', rom:'', mean:'เขียน', cat:'Verben', attr:'', ex:'Sie schreibt einen Brief.', exMean:'เธอเขียนจดหมาย' },
+      { word:'sprechen', rom:'', mean:'พูด', cat:'Verben', attr:'', ex:'Ich spreche Thai.', exMean:'ฉันพูดภาษาไทย' },
+      { word:'kaufen', rom:'', mean:'ซื้อ', cat:'Verben', attr:'', ex:'Wir kaufen Obst.', exMean:'เราซื้อผลไม้' },
+      { word:'verstehen', rom:'', mean:'เข้าใจ', cat:'Verben', attr:'', ex:'Ich verstehe dich.', exMean:'ฉันเข้าใจคุณ' },
 
-{ word:'das Dorf', rom:'', mean:'หมู่บ้าน', cat:'das', attr:'das', ex:'Das Dorf ist klein.', exMean:'หมู่บ้านเล็ก' },
-{ word:'das Land', rom:'', mean:'ประเทศ / ชนบท', cat:'das', attr:'das', ex:'Das Land ist groß.', exMean:'ประเทศใหญ่' },
-{ word:'das Meer', rom:'', mean:'ทะเล', cat:'das', attr:'das', ex:'Das Meer ist blau.', exMean:'ทะเลสีฟ้า' },
-{ word:'das Wetter', rom:'', mean:'อากาศ', cat:'das', attr:'das', ex:'Das Wetter ist gut.', exMean:'อากาศดี' },
-{ word:'das Frühstück', rom:'', mean:'อาหารเช้า', cat:'das', attr:'das', ex:'Das Frühstück ist fertig.', exMean:'อาหารเช้าพร้อม' },
-{ word:'das Mittagessen', rom:'', mean:'อาหารกลางวัน', cat:'das', attr:'das', ex:'Das Mittagessen ist warm.', cat2:'', exMean:'อาหารกลางวันอุ่น' },
-{ word:'das Abendessen', rom:'', mean:'อาหารเย็น', cat:'das', attr:'das', ex:'Das Abendessen ist leicht.', exMean:'อาหารเย็นเบา' },
-{ word:'das Getränk', rom:'', mean:'เครื่องดื่ม', cat:'das', attr:'das', ex:'Das Getränk ist kalt.', exMean:'เครื่องดื่มเย็น' },
-{ word:'das Geschenk', rom:'', mean:'ของขวัญ', cat:'das', attr:'das', ex:'Das Geschenk ist schön.', exMean:'ของขวัญสวย' },
-{ word:'das Fest', rom:'', mean:'งานเลี้ยง / เทศกาล', cat:'das', attr:'das', ex:'Das Fest ist lustig.', exMean:'เทศกาลสนุก' },
+      /* ---------- DEUTSCH: Zahlen (10 Wörter) ---------- */
+      { word:'eins', rom:'', mean:'หนึ่ง', cat:'Zahlen', attr:'', ex:'Eins plus eins ist zwei.', exMean:'หนึ่งบวกหนึ่งเป็นสอง' },
+      { word:'zwei', rom:'', mean:'สอง', cat:'Zahlen', attr:'', ex:'Zwei Personen.', exMean:'สองคน' },
+      { word:'drei', rom:'', mean:'สาม', cat:'Zahlen', attr:'', ex:'Drei Äpfel.', exMean:'แอปเปิลสามลูก' },
+      { word:'vier', rom:'', mean:'สี่', cat:'Zahlen', attr:'', ex:'Vier Stunden.', exMean:'สี่ชั่วโมง' },
+      { word:'fünf', rom:'', mean:'ห้า', cat:'Zahlen', attr:'', ex:'Fünf Minuten.', exMean:'ห้านาที' },
+      { word:'sechs', rom:'', mean:'หก', cat:'Zahlen', attr:'', ex:'Sechs Tage.', exMean:'หกวัน' },
+      { word:'sieben', rom:'', mean:'เจ็ด', cat:'Zahlen', attr:'', ex:'Sieben Nächte.', exMean:'เจ็ดคืน' },
+      { word:'acht', rom:'', mean:'แปด', cat:'Zahlen', attr:'', ex:'Acht Uhr.', exMean:'แปดโมง' },
+      { word:'neun', rom:'', mean:'เก้า', cat:'Zahlen', attr:'', ex:'Neun Monate.', exMean:'เก้าเดือน' },
+      { word:'zehn', rom:'', mean:'สิบ', cat:'Zahlen', attr:'', ex:'Zehn Baht.', exMean:'สิบบาท' },
 
-{ word:'gehen', rom:'', mean:'ไป', cat:'Verben', attr:'', ex:'Ich gehe nach Hause.', exMean:'ฉันไปบ้าน' },
-{ word:'kommen', rom:'', mean:'มา', cat:'Verben', attr:'', ex:'Er kommt morgen.', exMean:'เขามาพรุ่งนี้' },
-{ word:'essen', rom:'', mean:'กิน', cat:'Verben', attr:'', ex:'Wir essen Reis.', exMean:'เรากินข้าว' },
-{ word:'trinken', rom:'', mean:'ดื่ม', cat:'Verben', attr:'', ex:'Sie trinkt Wasser.', exMean:'เธอดื่มน้ำ' },
-{ word:'schlafen', rom:'', mean:'นอนหลับ', cat:'Verben', attr:'', ex:'Das Kind schläft.', exMean:'เด็กนอนหลับ' },
-{ word:'arbeiten', rom:'', mean:'ทำงาน', cat:'Verben', attr:'', ex:'Ich arbeite viel.', exMean:'ฉันทำงานเยอะ' },
-{ word:'lernen', rom:'', mean:'เรียน', cat:'Verben', attr:'', ex:'Wir lernen Deutsch.', exMean:'เราเรียนภาษาเยอรมัน' },
-{ word:'lesen', rom:'', mean:'อ่าน', cat:'Verben', attr:'', ex:'Er liest ein Buch.', exMean:'เขาอ่านหนังสือ' },
-{ word:'schreiben', rom:'', mean:'เขียน', cat:'Verben', attr:'', ex:'Sie schreibt einen Brief.', exMean:'เธอเขียนจดหมาย' },
-{ word:'sprechen', rom:'', mean:'พูด', cat:'Verben', attr:'', ex:'Ich spreche Thai.', exMean:'ฉันพูดภาษาไทย' },
-{ word:'kaufen', rom:'', mean:'ซื้อ', cat:'Verben', attr:'', ex:'Wir kaufen Obst.', exMean:'เราซื้อผลไม้' },
-{ word:'verstehen', rom:'', mean:'เข้าใจ', cat:'Verben', attr:'', ex:'Ich verstehe dich.', exMean:'ฉันเข้าใจคุณ' },
+      /* ---------- DEUTSCH: Adjektive (12 Wörter) ---------- */
+      { word:'groß', rom:'', mean:'ใหญ่', cat:'Adjektive', attr:'', ex:'Das Haus ist groß.', exMean:'บ้านหลังใหญ่' },
+      { word:'klein', rom:'', mean:'เล็ก', cat:'Adjektive', attr:'', ex:'Das Zimmer ist klein.', exMean:'ห้องเล็ก' },
+      { word:'gut', rom:'', mean:'ดี', cat:'Adjektive', attr:'', ex:'Das Essen ist gut.', exMean:'อาหารดี' },
+      { word:'schlecht', rom:'', mean:'แย่', cat:'Adjektive', attr:'', ex:'Das Wetter ist schlecht.', exMean:'อากาศแย่' },
+      { word:'schnell', rom:'', mean:'เร็ว', cat:'Adjektive', attr:'', ex:'Das Auto ist schnell.', exMean:'รถเร็ว' },
+      { word:'langsam', rom:'', mean:'ช้า', cat:'Adjektive', attr:'', ex:'Die Schildkröte ist langsam.', exMean:'เต่าช้า' },
+      { word:'heiß', rom:'', mean:'ร้อน', cat:'Adjektive', attr:'', ex:'Der Kaffee ist heiß.', exMean:'กาแฟร้อน' },
+      { word:'kalt', rom:'', mean:'เย็น', cat:'Adjektive', attr:'', ex:'Das Wasser ist kalt.', exMean:'น้ำเย็น' },
+      { word:'neu', rom:'', mean:'ใหม่', cat:'Adjektive', attr:'', ex:'Das Telefon ist neu.', exMean:'โทรศัพท์ใหม่' },
+      { word:'alt', rom:'', mean:'เก่า', cat:'Adjektive', attr:'', ex:'Der Stuhl ist alt.', exMean:'เก้าอี้เก่า' },
+      { word:'schön', rom:'', mean:'สวย', cat:'Adjektive', attr:'', ex:'Die Blume ist schön.', exMean:'ดอกไม้สวย' },
+      { word:'teuer', rom:'', mean:'แพง', cat:'Adjektive', attr:'', ex:'Das Kleid ist teuer.', exMean:'ชุดเดรสแพง' },
 
-{ word:'eins', rom:'', mean:'หนึ่ง', cat:'Zahlen', attr:'', ex:'Eins plus eins ist zwei.', exMean:'หนึ่งบวกหนึ่งเป็นสอง' },
-{ word:'zwei', rom:'', mean:'สอง', cat:'Zahlen', attr:'', ex:'Zwei Personen.', exMean:'สองคน' },
-{ word:'drei', rom:'', mean:'สาม', cat:'Zahlen', attr:'', ex:'Drei Äpfel.', exMean:'แอปเปิลสามลูก' },
-{ word:'vier', rom:'', mean:'สี่', cat:'Zahlen', attr:'', ex:'Vier Stunden.', exMean:'สี่ชั่วโมง' },
-{ word:'fünf', rom:'', mean:'ห้า', cat:'Zahlen', attr:'', ex:'Fünf Minuten.', exMean:'ห้านาที' },
-{ word:'sechs', rom:'', mean:'หก', cat:'Zahlen', attr:'', ex:'Sechs Tage.', exMean:'หกวัน' },
-{ word:'sieben', rom:'', mean:'เจ็ด', cat:'Zahlen', attr:'', ex:'Sieben Nächte.', exMean:'เจ็ดคืน' },
-{ word:'acht', rom:'', mean:'แปด', cat:'Zahlen', attr:'', ex:'Acht Uhr.', exMean:'แปดโมง' },
-{ word:'neun', rom:'', mean:'เก้า', cat:'Zahlen', attr:'', ex:'Neun Monate.', exMean:'เก้าเดือน' },
-{ word:'zehn', rom:'', mean:'สิบ', cat:'Zahlen', attr:'', ex:'Zehn Baht.', exMean:'สิบบาท' },
-
-{ word:'groß', rom:'', mean:'ใหญ่', cat:'Adjektive', attr:'', ex:'Das Haus ist groß.', exMean:'บ้านหลังใหญ่' },
-{ word:'klein', rom:'', mean:'เล็ก', cat:'Adjektive', attr:'', ex:'Das Zimmer ist klein.', exMean:'ห้องเล็ก' },
-{ word:'gut', rom:'', mean:'ดี', cat:'Adjektive', attr:'', ex:'Das Essen ist gut.', exMean:'อาหารดี' },
-{ word:'schlecht', rom:'', mean:'แย่', cat:'Adjektive', attr:'', ex:'Das Wetter ist schlecht.', exMean:'อากาศแย่' },
-{ word:'schnell', rom:'', mean:'เร็ว', cat:'Adjektive', attr:'', ex:'Das Auto ist schnell.', exMean:'รถเร็ว' },
-{ word:'langsam', rom:'', mean:'ช้า', cat:'Adjektive', attr:'', ex:'Die Schildkröte ist langsam.', exMean:'เต่าช้า' },
-{ word:'heiß', rom:'', mean:'ร้อน', cat:'Adjektive', attr:'', ex:'Der Kaffee ist heiß.', exMean:'กาแฟร้อน' },
-{ word:'kalt', rom:'', mean:'เย็น', cat:'Adjektive', attr:'', ex:'Das Wasser ist kalt.', exMean:'น้ำเย็น' },
-{ word:'neu', rom:'', mean:'ใหม่', cat:'Adjektive', attr:'', ex:'Das Telefon ist neu.', exMean:'โทรศัพท์ใหม่' },
-{ word:'alt', rom:'', mean:'เก่า', cat:'Adjektive', attr:'', ex:'Der Stuhl ist alt.', exMean:'เก้าอี้เก่า' },
-{ word:'schön', rom:'', mean:'สวย', cat:'Adjektive', attr:'', ex:'Die Blume ist schön.', exMean:'ดอกไม้สวย' },
-{ word:'teuer', rom:'', mean:'แพง', cat:'Adjektive', attr:'', ex:'Das Kleid ist teuer.', exMean:'ชุดเดรสแพง' },
-
-{ word:'der Sohn', rom:'', mean:'ลูกชาย', cat:'Familie', attr:'der', ex:'Der Sohn spielt.', exMean:'ลูกชายเล่น' },
-{ word:'die Tochter', rom:'', mean:'ลูกสาว', cat:'Familie', attr:'die', ex:'Die Tochter liest.', exMean:'ลูกสาวอ่านหนังสือ' },
-{ word:'der Onkel', rom:'', mean:'ลุง', cat:'Familie', attr:'der', ex:'Der Onkel kommt.', exMean:'ลุงมา' },
-{ word:'die Tante', rom:'', mean:'ป้า / น้า', cat:'Familie', attr:'die', ex:'Die Tante kocht.', exMean:'ป้าทำอาหาร' },
-{ word:'der Cousin', rom:'', mean:'ลูกพี่ลูกน้อง (ชาย)', cat:'Familie', attr:'der', ex:'Der Cousin ist nett.', exMean:'ลูกพี่ลูกน้องชายใจดี' },
-{ word:'die Cousine', rom:'', mean:'ลูกพี่ลูกน้อง (หญิง)', cat:'Familie', attr:'die', ex:'Die Cousine singt.', exMean:'ลูกพี่ลูกน้องหญิงร้องเพลง' },
-{ word:'der Enkel', rom:'', mean:'หลานชาย', cat:'Familie', attr:'der', ex:'Der Enkel lacht.', exMean:'หลานชายหัวเราะ' },
-{ word:'die Enkelin', rom:'', mean:'หลานสาว', cat:'Familie', attr:'die', ex:'Die Enkelin tanzt.', exMean:'หลานสาวเต้นรำ' },
-{ word:'das Baby', rom:'', mean:'ทารก', cat:'Familie', attr:'das', ex:'Das Baby schläft.', exMean:'ทารกนอนหลับ' },
-{ word:'die Eltern', rom:'', mean:'พ่อแม่', cat:'Familie', attr:'die', ex:'Die Eltern arbeiten.', exMean:'พ่อแม่ทำงาน' },
+      /* ---------- DEUTSCH: Familie (10 Nomen) ---------- */
+      { word:'der Sohn', rom:'', mean:'ลูกชาย', cat:'Familie', attr:'der', ex:'Der Sohn spielt.', exMean:'ลูกชายเล่น' },
+      { word:'die Tochter', rom:'', mean:'ลูกสาว', cat:'Familie', attr:'die', ex:'Die Tochter liest.', exMean:'ลูกสาวอ่านหนังสือ' },
+      { word:'der Onkel', rom:'', mean:'ลุง', cat:'Familie', attr:'der', ex:'Der Onkel kommt.', exMean:'ลุงมา' },
+      { word:'die Tante', rom:'', mean:'ป้า / น้า', cat:'Familie', attr:'die', ex:'Die Tante kocht.', exMean:'ป้าทำอาหาร' },
+      { word:'der Cousin', rom:'', mean:'ลูกพี่ลูกน้อง (ชาย)', cat:'Familie', attr:'der', ex:'Der Cousin ist nett.', exMean:'ลูกพี่ลูกน้องชายใจดี' },
+      { word:'die Cousine', rom:'', mean:'ลูกพี่ลูกน้อง (หญิง)', cat:'Familie', attr:'die', ex:'Die Cousine singt.', exMean:'ลูกพี่ลูกน้องหญิงร้องเพลง' },
+      { word:'der Enkel', rom:'', mean:'หลานชาย', cat:'Familie', attr:'der', ex:'Der Enkel lacht.', exMean:'หลานชายหัวเราะ' },
+      { word:'die Enkelin', rom:'', mean:'หลานสาว', cat:'Familie', attr:'die', ex:'Die Enkelin tanzt.', exMean:'หลานสาวเต้นรำ' },
+      { word:'das Baby', rom:'', mean:'ทารก', cat:'Familie', attr:'das', ex:'Das Baby schläft.', exMean:'ทารกนอนหลับ' },
+      { word:'die Eltern', rom:'', mean:'พ่อแม่', cat:'Familie', attr:'die', ex:'Die Eltern arbeiten.', exMean:'พ่อแม่ทำงาน' },
     ]
   }
 };
+
+/* ================= UI-TEXTE (DE / TH) ================= */
 export const T = {
   de: {
     daily:'Tages-Mix', dailySub:'Alle Kategorien gemischt · 10 Aufgaben',
@@ -353,6 +383,11 @@ export const T = {
     uiSection:'Sprache der Oberfläche', uiDe:'🇩🇪 Deutsch (lernt Thai)', uiTh:'🇹🇭 ไทย (lernt Deutsch)',
     fontSection:'Schriftgröße', fsSmall:'Klein', fsNormal:'Normal', fsLarge:'Groß', fsXLarge:'Sehr groß',
     themeSection:'Farbschema',
+    quizDirSection:'Abfrage-Richtung (Quiz)',
+    devTools:'Entwickler-Werkzeuge',
+    devAllLearned:'Alle Wörter als gelernt markieren',
+    devAddXp:'+500 XP',
+    devResetMilestones:'Meilensteine zurücksetzen',
     streakToast:n=>`🔥 ${n} ${n===1?'Tag':'Tage'} Streak`,
     accLabel:p=>p>0?`${p}%`:'Neu'
   },
@@ -404,12 +439,17 @@ export const T = {
     uiSection:'ภาษาอินเทอร์เฟซ', uiDe:'🇩🇪 Deutsch (เรียนไทย)', uiTh:'🇹🇭 ไทย (เรียนเยอรมัน)',
     fontSection:'ขนาดตัวอักษร', fsSmall:'เล็ก', fsNormal:'ปกติ', fsLarge:'ใหญ่', fsXLarge:'ใหญ่มาก',
     themeSection:'ธีมสี',
+    quizDirSection:'ทิศทางการถาม (ควิซ)',
+    devTools:'เครื่องมือนักพัฒนา',
+    devAllLearned:'ทำเครื่องหมายว่าทุกคำเรียนแล้ว',
+    devAddXp:'+500 XP',
+    devResetMilestones:'รีเซ็ตความสำเร็จ',
     streakToast:n=>`🔥 สตรีค ${n} วัน`,
     accLabel:p=>p>0?`${p}%`:'ใหม่'
   }
 };
 
-/* ================= BEGRÜSSUNGS-PAARE ================= */
+/* ================= BEGRÜSSUNGS-PAARE (Slogan-Rotation) ================= */
 export const SLOGAN_PAIRS = [
   { de:'Willkommen zurück', th:'ยินดี ต้อนรับ กลับ มา' },
   { de:'Lass uns lernen!', th:'มา เรียน กัน เถอะ!' },
@@ -422,19 +462,32 @@ export const SLOGAN_PAIRS = [
   { de:'Kleine Schritte, große Wirkung', th:'ก้าว เล็กๆ ผลลัพธ์ ใหญ่' },
   { de:'Weiter so, du schaffst das!', th:'สู้ๆ คุณ ทำ ได้!' },
 ];
+
 /* ================= KONSTANTEN ================= */
 export const LS_PREFIX = 'thai-app-';
 export const LANG_KEY = LS_PREFIX + 'lang';
 export const OPTS_KEY = LS_PREFIX + 'opts';
+
+/* Thai: kombinierende Zeichen (werden in der Schreib-Palette mit ◌ markiert) */
 export const COMBINING = new Set([...'ัิีึืุู็่้๊๋์']);
+
+/* Meilenstein-Schwellen */
 export const WORD_MS = [1, 5, 10, 20, 35, 50, 75, 100];
 export const STREAK_MS = [3, 7, 14, 30];
-export const DAILY_GOAL_XP = 100;
+
+/* Hinweis: DAILY_GOAL_XP ist veraltet – Tagesziel kommt jetzt aus opts.dailyGoal */
+// export const DAILY_GOAL_XP = 100;
+
+/* Schriftgrößen-Optionen (Multiplikator auf 16px Basis) */
 export const FS_OPTS = [
   { key:'small',  scale:0.88, labelKey:'fsSmall' },
   { key:'normal', scale:1.00, labelKey:'fsNormal' },
   { key:'large',  scale:1.15, labelKey:'fsLarge' },
   { key:'xlarge', scale:1.30, labelKey:'fsXLarge' },
 ];
+
+/* Übungsmodi im Hub (ohne Daily-Mix) */
 export const SUB_MODES = ['quiz','listen','sent','cloze','attr','write'];
+
+/* Farben für Konfetti */
 export const CONFETTI_COLORS = ['#e05a3a','#f08a4b','#ffd166','#7bc97b','#5aa9e6','#c77dff','#ff6b9d'];
