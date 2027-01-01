@@ -74,8 +74,34 @@
   })();
 </script>
 
-<script type="module" src="js/main.js"
-  onerror="(function(){var d=document.getElementById('jserr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'jserr',style:'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap'}));d.textContent+='Module load failed: js/main.js\n';})()">
+<script>
+  (function(){
+    function box(){
+      var d = document.getElementById('jserr');
+      if (!d) {
+        d = document.createElement('div');
+        d.id = 'jserr';
+        d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap;max-height:40vh;overflow:auto';
+        document.body.appendChild(d);
+      }
+      return d;
+    }
+    window.addEventListener('error', function(e){
+      box().textContent += 'ERR: ' + (e.message || e.error)
+        + '\n  file=' + (e.filename || '?')
+        + '  line=' + (e.lineno || '?') + ':' + (e.colno || '?') + '\n';
+    });
+    window.addEventListener('unhandledrejection', function(e){
+      box().textContent += 'PROMISE: ' + (e.reason && (e.reason.message || e.reason)) + '\n';
+    });
+  })();
+</script>
+<script type="module">
+  import('./js/main.js').catch(function(e){
+    var d = document.getElementById('jserr') || document.body.appendChild(Object.assign(document.createElement('div'), { id:'jserr', style:'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap;max-height:40vh;overflow:auto' }));
+    d.textContent += 'MODULE: ' + (e && e.message) + '\n';
+    if (e && e.stack) d.textContent += e.stack + '\n';
+  });
 </script>
 </body>
 </html>
