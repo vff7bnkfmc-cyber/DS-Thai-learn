@@ -1,7 +1,7 @@
 import { FS_OPTS, LS_PREFIX } from './data.js';
-import { OPTION_DEFS, DAILY_GOAL_RANGE } from './option-defs.js';
+import { OPTION_DEFS, DAILY_GOAL_RANGE, THEMES } from './option-defs.js';
 import {
-  state, opts, stats, saveOpts, saveStats, applyFontSize, ui, langData, todayStr
+  state, opts, stats, saveOpts, saveStats, applyFontSize, applyTheme, ui, langData, todayStr
 } from './state.js';
 import { enqueueModal, sfxCorrect } from './ui.js';
 import { setLearningLang, render, reloadAll } from './main.js';
@@ -10,14 +10,21 @@ import { setLearningLang, render, reloadAll } from './main.js';
 export function openOptions() {
   enqueueModal((card, close) => {
     const U = ui();
-    const fsBtns = FS_OPTS.map(f =>
-      `<button class="seg-btn ${opts.fontSize===f.key?'active':''}" data-fs="${f.key}">${U[f.labelKey]}</button>`
-    ).join('');
+    const uiLang = langData().ui;
+
     const langBtns = `
       <button class="seg-btn ${state.lang==='thai'?'active':''}" data-setlang="thai">${U.uiDe}</button>
       <button class="seg-btn ${state.lang==='german'?'active':''}" data-setlang="german">${U.uiTh}</button>`;
+    const themeBtns = THEMES.map(t =>
+      `<button class="seg-btn theme-btn ${opts.theme===t.key?'active':''}" data-settheme="${t.key}">
+        <span class="theme-dot" style="background:${t.dot}"></span>${escapeHtml(t.label[uiLang])}
+      </button>`
+    ).join('');
+    const fsBtns = FS_OPTS.map(f =>
+      `<button class="seg-btn ${opts.fontSize===f.key?'active':''}" data-fs="${f.key}">${U[f.labelKey]}</button>`
+    ).join('');
     const checkRows = OPTION_DEFS.map(o =>
-      `<label class="opt-row"><input type="checkbox" id="opt_${o.key}" ${opts[o.key]?'checked':''}> <span>${o.label[langData().ui]}</span></label>`
+      `<label class="opt-row"><input type="checkbox" id="opt_${o.key}" ${opts[o.key]?'checked':''}> <span>${o.label[uiLang]}</span></label>`
     ).join('');
 
     card.innerHTML = `
@@ -26,12 +33,15 @@ export function openOptions() {
       <div class="opt-sub">${U.uiSection}</div>
       <div class="seg-row">${langBtns}</div>
 
+      <div class="opt-sub">${U.themeSection}</div>
+      <div class="seg-row">${themeBtns}</div>
+
       <div class="opt-sub">${U.fontSection}</div>
       <div class="seg-row">${fsBtns}</div>
 
       <div class="opt-sub" style="display:flex;justify-content:space-between;align-items:center">
         <span>${U.dailyGoal}</span>
-        <span id="goalVal" style="font-weight:800;color:#e05a3a">${opts.dailyGoal} XP</span>
+        <span id="goalVal" style="font-weight:800;color:var(--accent)">${opts.dailyGoal} XP</span>
       </div>
       <input type="range" id="optDailyGoal" class="opt-slider"
         min="${DAILY_GOAL_RANGE.min}" max="${DAILY_GOAL_RANGE.max}" step="${DAILY_GOAL_RANGE.step}"
@@ -57,6 +67,14 @@ export function openOptions() {
       openOptions();
     }));
 
+    card.querySelectorAll('[data-settheme]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      opts.theme = b.dataset.settheme;
+      saveOpts();
+      applyTheme();
+      card.querySelectorAll('[data-settheme]').forEach(x => x.classList.toggle('active', x.dataset.settheme === opts.theme));
+    }));
+
     card.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', (e) => {
       e.stopPropagation();
       opts.fontSize = b.dataset.fs; saveOpts(); applyFontSize();
@@ -65,9 +83,7 @@ export function openOptions() {
 
     const goalSlider = card.querySelector('#optDailyGoal');
     const goalVal = card.querySelector('#goalVal');
-    goalSlider.addEventListener('input', e => {
-      goalVal.textContent = e.target.value + ' XP';
-    });
+    goalSlider.addEventListener('input', e => { goalVal.textContent = e.target.value + ' XP'; });
     goalSlider.addEventListener('change', e => {
       opts.dailyGoal = Number(e.target.value);
       saveOpts();
@@ -120,4 +136,9 @@ export function importBackup(text) {
   const data = JSON.parse(text);
   for (const k in data) if (k.startsWith(LS_PREFIX)) localStorage.setItem(k, data[k]);
   reloadAll();
+}
+
+/* escapeHtml als Mini-Helfer, weil options.js es für Theme-Labels braucht */
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
