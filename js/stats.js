@@ -1,6 +1,6 @@
-import { WORD_MS, STREAK_MS, DAILY_GOAL_XP } from './data.js';
+import { WORD_MS, STREAK_MS } from './data.js';
 import {
-  stats, saveStats, resetStats, ui, vocab, cats,
+  stats, opts, saveStats, resetStats, ui, vocab, cats,
   todayStr, yesterdayStr, escapeHtml
 } from './state.js';
 import {
@@ -64,7 +64,7 @@ export function addXp(amount) {
   saveStats();
   floatXp(amount);
   updateLevelPill();
-  if (!stats.daily.goalDone && stats.daily.xp >= DAILY_GOAL_XP) {
+  if (!stats.daily.goalDone && stats.daily.xp >= opts.dailyGoal) {
     stats.daily.goalDone = true;
     saveStats();
     enqueueSimple('🎯', U.goalTitle, U.goalText, '', 2600, () => { burstConfetti(26); sfxGoal(); });
@@ -121,7 +121,7 @@ export function renderStats() {
   const xpPct = xp % 100;
   const today = todayStr();
   const dailyXp = (stats.daily && stats.daily.date === today) ? (stats.daily.xp || 0) : 0;
-  const dailyPct = Math.min(100, Math.round(dailyXp / DAILY_GOAL_XP * 100));
+  const dailyPct = Math.min(100, Math.round(dailyXp / opts.dailyGoal * 100));
 
   const perCat = cats().map(cat => {
     const words = V.filter(w => w.cat === cat);
@@ -152,7 +152,7 @@ export function renderStats() {
     <div class="progress-card">
       <div class="pc-row"><span>⭐ Level ${level}</span><span>${xp} XP</span></div>
       <div class="pc-bar"><i style="width:${xpPct}%"></i></div>
-      <div class="pc-row" style="margin-top:10px"><span>🎯 ${escapeHtml(U.dailyGoal)}</span><span>${dailyXp}/${DAILY_GOAL_XP} XP</span></div>
+      <div class="pc-row" style="margin-top:10px"><span>🎯 ${escapeHtml(U.dailyGoal)}</span><span>${dailyXp}/${opts.dailyGoal} XP</span></div>
       <div class="pc-bar goal"><i style="width:${dailyPct}%"></i></div>
     </div>
     <div class="stat-grid">
