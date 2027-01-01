@@ -1,3 +1,15 @@
+/* ============================================================
+   DS-Thai-learn · js/learn.js
+   Lern-Logik: Wortliste (Accordion), Karten/SRS, Modi-Hub,
+   Fragen-Erzeugung, Auswertung, Daily-Mix.
+
+   HIER ÄNDERN, WENN:
+   - neuer Fragetyp            → SUB_MODES in data.js + renderQuestion + bindQuestion
+   - neuer Kartentyp / Swipe   → rateCard / attachSwipe-Aufruf in renderCards
+   - XP-/Combo-Regeln          → afterAnswer
+   - Accordion-Darstellung     → renderLearn
+   ============================================================ */
+
 import { COMBINING } from './data.js';
 import {
   state, stats, opts, saveStats,
@@ -16,9 +28,13 @@ import {
 import { render } from './main.js';
 
 /* ================= HELFER ================= */
+
+/** Zielwort beim Schreib-Modus: bei Deutsch den Artikel entfernen. */
 export function writeTarget(w) {
   return state.lang === 'german' ? w.word.replace(/^(der|die|das)\s+/i, '') : w.word;
 }
+
+/** Antwortoptionen für den Töne-/Artikel-Modus. */
 export function attrOptions() {
   if (state.lang === 'thai') return [
     { key:'mid', name:'mittel', mark:'–' },
@@ -35,6 +51,8 @@ export function attrOptions() {
 }
 
 /* ================= AUTO ADVANCE ================= */
+/* Nach richtiger Antwort automatisch zur nächsten Frage wechseln,
+   aber warten, solange ein Modal (z. B. 10er-Auswertung) offen ist. */
 export function clearAdvanceTimer() {
   if (state.advanceTimer) { clearTimeout(state.advanceTimer); state.advanceTimer = null; }
 }
@@ -51,10 +69,12 @@ function scheduleAutoAdvance() {
   state.advanceTimer = setTimeout(tick, 750);
 }
 
-/* ================= LERNEN ================= */
+/* ================= LERNEN (Wortliste als Accordion) ================= */
 export function renderLearn() {
   const U = ui();
   const all = vocab();
+
+  /* Wörter nach Kategorie gruppieren (Reihenfolge = Reihenfolge im vocab-Array) */
   const order = [];
   const groups = new Map();
   for (const w of all) {
@@ -65,6 +85,7 @@ export function renderLearn() {
   const sections = order.map(cat => {
     const list = groups.get(cat);
     const learnedCount = list.filter(w => isLearned(w.word)).length;
+
     const rows = list.map(w => {
       const s = getSrs(w.word);
       const due = s.due <= Date.now();
@@ -84,6 +105,7 @@ export function renderLearn() {
         <button class="speak" data-say="${escapeHtml(w.word)}">🔊</button>
       </div>`;
     }).join('');
+
     return `<details class="cat-acc">
       <summary>
         <span class="acc-title">${escapeHtml(cat)}</span>
@@ -98,6 +120,8 @@ export function renderLearn() {
 }
 
 /* ================= KARTEN + SRS ================= */
+
+/** Kartenstapel aus der aktuellen Kategorieauswahl bauen. */
 export function buildDeck() {
   const pool = filtered();
   const duePool = state.srsMode ? pool.filter(w => isDue(w.word)) : pool;
@@ -105,17 +129,22 @@ export function buildDeck() {
   state.deckIdx = 0; state.flipped = false;
   state.deckNote = (state.srsMode && pool.length && duePool.length === 0) ? 'no-due' : null;
 }
+
+/** Buttons "SRS fällig" / "Frei üben" verdrahten. */
 function bindSrsBtns() {
   const on = view.querySelector('#srsOn');
   const off = view.querySelector('#srsOff');
   if (on) on.addEventListener('click', () => { state.srsMode = true; state.deckNote = null; buildDeck(); render(); });
   if (off) off.addEventListener('click', () => { state.srsMode = false; state.deckNote = null; buildDeck(); render(); });
 }
+
+/** Karte bewerten (pass/hard/fail) und SRS-Intervall fortschreiben. */
 function rateCard(rating) {
   const w = state.deck[state.deckIdx];
   if (!w) return;
   const r = rec('cards', w.word);
   r[rating] = (r[rating]||0) + 1;
+
   const s = getSrs(w.word);
   const now = Date.now();
   if (rating === 'fail') {
@@ -136,14 +165,18 @@ function rateCard(rating) {
     s.due = now + s.interval*86400000; s.lastRating = 'pass';
   }
   saveStats();
+
   if (rating === 'pass') { addXp(8); sfxCorrect(); vibrate(10); burstConfetti(8); }
   else if (rating === 'hard') { addXp(4); }
   else { sfxWrong(); vibrate([15,30,15]); }
+
   touchStreak();
   checkMilestones();
   state.deckIdx++; state.flipped = false;
   render();
 }
+
+/** Karten-Ansicht: Front/Back, Swipe-Bewertung, SRS-Zähler. */
 export function renderCards() {
   const U = ui();
   const pool = filtered();
@@ -156,6 +189,7 @@ export function renderCards() {
       <button class="btn ${!state.srsMode?'active':''}" id="srsOff">${U.free}</button>
     </div>`;
 
+  /* Fall A: SRS-Modus, aber nichts fällig */
   if (state.srsMode && state.deckNote === 'no-due') {
     const nextDue = Math.min(...pool.map(w => getSrs(w.word).due));
     view.innerHTML = chipsHtml() + srsBtns + `
@@ -173,6 +207,7 @@ export function renderCards() {
     return;
   }
 
+  /* Fall B: Deck durchgearbeitet */
   if (state.deckIdx >= state.deck.length) {
     const dueLeft = state.srsMode ? dueCount(pool) : 0;
     view.innerHTML = chipsHtml() + srsBtns + `
@@ -192,6 +227,7 @@ export function renderCards() {
     return;
   }
 
+  /* Fall C: aktuelle Karte zeigen */
   const w = state.deck[state.deckIdx];
   const s = getSrs(w.word);
   const srsLabel = s.reps === 0 ? U.newW : U.reviewed(s.reps, s.interval);
@@ -221,6 +257,7 @@ export function renderCards() {
     </div>`;
   attachChips(); bindSrsBtns();
 
+  /* Swipe-Gesten: links=fail, rechts=pass, oben=hard, Tipp=umdrehen */
   const card = view.querySelector('#card');
   attachSwipe(card, {
     onTap: () => { state.flipped = !state.flipped; speak(w.word); render(); },
@@ -239,6 +276,7 @@ export function renderCards() {
 }
 
 /* ================= MODI HUB ================= */
+/* Zeigt die 6 Übungsmodi als Kacheln mit jeweiliger Trefferquote. */
 export function renderHub() {
   const U = ui();
   const modes = ['quiz','listen','sent','cloze','attr','write'];
@@ -268,13 +306,17 @@ export function renderHub() {
   }));
 }
 
-/* ================= FRAGEN ================= */
+/* ================= FRAGEN-ERZEUGUNG ================= */
+
+/** 3 Distraktoren für eine Frage auswählen (gleiche Kategorie bevorzugt). */
 function pickDistractors(word, n = 3) {
   const others = vocab().filter(x => x.word !== word.word);
   const same = shuffle(others.filter(x => x.cat === word.cat));
   const rest = shuffle(others.filter(x => x.cat !== word.cat));
   return [...same, ...rest].slice(0, n);
 }
+
+/** Lückentext-Frage: Beispielsatz mit Platzhalter. */
 function makeClozeQ(word) {
   const ex = word.ex || '';
   const target = word.word;
@@ -287,6 +329,8 @@ function makeClozeQ(word) {
   const opts = shuffle([word, ...distract]);
   return { word, type:'cloze', answered:false, picked:null, opts, blanked };
 }
+
+/** Satzverständnis-Frage: Satz anhören, Bedeutung wählen. */
 function makeSentQ(word) {
   if (!word.ex || !word.exMean) return null;
   const distract = pickDistractors(word, 3).filter(x => x.exMean);
@@ -294,6 +338,17 @@ function makeSentQ(word) {
   const opts = shuffle([word, ...distract]);
   return { word, type:'sent', answered:false, picked:null, opts };
 }
+
+/**
+ * Zentrale Fragen-Fabrik.
+ * - Fallback bei fehlenden Daten (cloze→quiz, sent→listen)
+ * - Bei Deutsch + attr: nur Nomen (sonst auf quiz umleiten)
+ * - Quiz-Richtung aus opts.quizDirection:
+ *     'normal'   → Wort → Bedeutung (Standard)
+ *     'reverse'  → Bedeutung → Wort
+ *     'random'   → pro Frage zufällig
+ *   Gespeichert wird das Flag `q.reversed`, ausgewertet in renderQuestion().
+ */
 function makeQ(word, type) {
   if (type === 'attr' && state.lang === 'german' && !['der','die','das'].includes(word.attr)) {
     type = 'quiz';
@@ -308,13 +363,21 @@ function makeQ(word, type) {
     if (sq) return sq;
     type = 'listen';
   }
-  const q = { word, type, answered:false, picked:null, opts:null, input:'', result:null };
-  if (type === 'quiz' || type === 'listen') {
+  const q = { word, type, answered:false, picked:null, opts:null, input:'', result:null, reversed:false };
+  if (type === 'quiz') {
+    let dir = opts.quizDirection || 'normal';
+    if (dir === 'random') dir = Math.random() < 0.5 ? 'normal' : 'reverse';
+    q.reversed = (dir === 'reverse');
+    const others = shuffle(vocab().filter(x => x.word !== word.word)).slice(0,3);
+    q.opts = shuffle([word, ...others]);
+  } else if (type === 'listen') {
     const others = shuffle(vocab().filter(x => x.word !== word.word)).slice(0,3);
     q.opts = shuffle([word, ...others]);
   }
   return q;
 }
+
+/** Stellt sicher, dass eine aktuelle Frage existiert (und spielt Audio ab). */
 function ensureQ() {
   if (state.q) return;
   if (state.mode === 'mix') {
@@ -325,6 +388,7 @@ function ensureQ() {
   } else {
     let list = filtered();
     if (!list.length) return;
+    /* Deutsch + Artikel-Modus: nur Nomen zulassen */
     if (state.mode === 'attr' && state.lang === 'german') {
       list = list.filter(w => ['der','die','das'].includes(w.attr));
       if (!list.length) return;
@@ -343,6 +407,8 @@ function ensureQ() {
     }
   }
 }
+
+/** Zur nächsten Frage / zum nächsten Mix-Item springen. */
 function advanceQ() {
   clearAdvanceTimer();
   if (state.mode === 'mix') {
@@ -356,7 +422,11 @@ function advanceQ() {
     render();
   }
 }
+
+/* ---------- Antwort-Optionen rendern ---------- */
+
 function optionsHtml(q) {
+  /* Standard: Wort → Bedeutung */
   return `<div class="options">${q.opts.map(o => {
     let cls = 'opt';
     if (q.answered) { if (o.word === q.word.word) cls += ' correct'; else if (o.word === q.picked) cls += ' wrong'; }
@@ -364,6 +434,7 @@ function optionsHtml(q) {
   }).join('')}</div>`;
 }
 function optionsWordsHtml(q) {
+  /* Umgekehrt: Bedeutung → Wort */
   return `<div class="options">${q.opts.map(o => {
     let cls = 'opt';
     if (q.answered) { if (o.word === q.word.word) cls += ' correct'; else if (o.word === q.picked) cls += ' wrong'; }
@@ -371,12 +442,15 @@ function optionsWordsHtml(q) {
   }).join('')}</div>`;
 }
 function optionsMeanHtml(q) {
+  /* Satzverständnis: Satz → Bedeutung (nutzt die Beispiel-Übersetzung) */
   return `<div class="options">${q.opts.map(o => {
     let cls = 'opt';
     if (q.answered) { if (o.word === q.word.word) cls += ' correct'; else if (o.word === q.picked) cls += ' wrong'; }
     return `<button class="${cls}" data-word="${escapeHtml(o.word)}">${escapeHtml(o.exMean)}</button>`;
   }).join('')}</div>`;
 }
+
+/** Schreib-Palette: Zeichen des Zielworts + 6 Zeichen aus anderen Wörtern. */
 function buildPalette(target, allWords) {
   const targetSet = new Set([...target]);
   const others = new Set();
@@ -388,6 +462,8 @@ function buildPalette(target, allWords) {
   const distract = shuffle([...others]).slice(0, 6);
   return shuffle([...targetSet, ...distract]);
 }
+
+/** Längste gemeinsame Teilsequenz: bewertet Schreib-Antwort in Prozent. */
 function evaluate(input, target) {
   const inp = (input || '').normalize('NFC').trim();
   const tgt = (target || '').normalize('NFC');
@@ -405,6 +481,8 @@ function evaluate(input, target) {
   const percent = exact ? 100 : (total ? Math.round(lcs/total*100) : 0);
   return { input: inp, correct, total, percent };
 }
+
+/** Schreib-Frage: Eingabe + Zeichen-Palette + Auswertung. */
 function renderWriteInner(q, w) {
   const U = ui();
   const target = writeTarget(w);
@@ -444,6 +522,9 @@ function renderWriteInner(q, w) {
       </div>
     </div>`;
 }
+
+/* ---------- Fragen-Ansicht (Dispatcher nach q.type) ---------- */
+
 export function renderQuestion() {
   const U = ui();
   const isMix = state.mode === 'mix';
@@ -460,6 +541,7 @@ export function renderQuestion() {
   const modeKey = q.type === 'attr' ? attrModeKey() : q.type;
   const modeName = U.modes[modeKey] ? U.modes[modeKey].name : '';
   const head = isMix ? U.mixTask(state.mix.idx+1, state.mix.queue.length) : '';
+
   const subBar = inHubSub ? `
     <div class="sub-bar">
       <button class="back-hub" id="backHub">${U.hubBack}</button>
@@ -472,14 +554,22 @@ export function renderQuestion() {
   let inner = '';
 
   if (q.type === 'quiz') {
-    inner = `
-      <div class="q-head">${U.meaningQ}</div>
-      <div class="q-word">${escapeHtml(w.word)}</div>
-      <div class="q-say">
-        <button class="speak" id="qsay">🔊</button>
-        <button class="speak mini" id="qsaySlow">🐢</button>
-      </div>
-      ${optionsHtml(q)}`;
+    /* Zwei Richtungen: normal = Wort → Bedeutung, umgekehrt = Bedeutung → Wort */
+    if (q.reversed) {
+      inner = `
+        <div class="q-head">${U.meaningQ}</div>
+        <div class="q-word">${escapeHtml(w.mean)}</div>
+        ${optionsWordsHtml(q)}`;
+    } else {
+      inner = `
+        <div class="q-head">${U.meaningQ}</div>
+        <div class="q-word">${escapeHtml(w.word)}</div>
+        <div class="q-say">
+          <button class="speak" id="qsay">🔊</button>
+          <button class="speak mini" id="qsaySlow">🐢</button>
+        </div>
+        ${optionsHtml(q)}`;
+    }
   } else if (q.type === 'listen') {
     inner = `
       <div class="q-head">${U.listenQ}</div>
@@ -548,6 +638,7 @@ export function renderQuestion() {
 
   view.innerHTML = subBar + mixHead + comboHtml + chips + inner + nextBtn;
   if (!isMix) attachChips();
+
   const backHub = view.querySelector('#backHub');
   if (backHub) backHub.addEventListener('click', () => {
     clearAdvanceTimer();
@@ -556,6 +647,8 @@ export function renderQuestion() {
   });
   bindQuestion(q, w);
 }
+
+/** Event-Listener für die aktuelle Frage (Antworten, Vorlesen, Schreiben). */
 function bindQuestion(q, w) {
   const play = view.querySelector('#qplay');
   if (play) play.addEventListener('click', () => speak(q.type === 'sent' ? w.ex : w.word));
@@ -566,6 +659,7 @@ function bindQuestion(q, w) {
   const wsay = view.querySelector('#wsay'); if (wsay) wsay.addEventListener('click', () => speak(w.word));
   const wsaySlow = view.querySelector('#wsaySlow'); if (wsaySlow) wsaySlow.addEventListener('click', () => speak(w.word, true));
 
+  /* Multiple-Choice-Antworten */
   view.querySelectorAll('.opt[data-word]').forEach(b => b.addEventListener('click', () => {
     if (q.answered) return;
     q.answered = true; q.picked = b.dataset.word;
@@ -573,6 +667,7 @@ function bindQuestion(q, w) {
     render();
     if (q.picked === w.word) scheduleAutoAdvance();
   }));
+  /* Töne-/Artikel-Antworten */
   view.querySelectorAll('.tone-opt').forEach(b => b.addEventListener('click', () => {
     if (q.answered) return;
     q.answered = true; q.picked = b.dataset.attr;
@@ -580,6 +675,7 @@ function bindQuestion(q, w) {
     render();
     if (q.picked === w.attr) scheduleAutoAdvance();
   }));
+  /* Schreib-Modus: Palette, Backspace, Skip, Submit */
   if (q.type === 'write' && !q.answered) {
     const input = view.querySelector('#winput');
     view.querySelectorAll('.pch').forEach(b => b.addEventListener('click', () => { input.value += b.dataset.ch; }));
@@ -593,6 +689,8 @@ function bindQuestion(q, w) {
   const nx = view.querySelector('#qnext');
   if (nx) nx.addEventListener('click', advanceQ);
 }
+
+/** Schreib-Antwort abschicken und auswerten. */
 function submitWrite(q, w, val) {
   const target = writeTarget(w);
   const res = evaluate(val, target);
@@ -604,6 +702,15 @@ function submitWrite(q, w, val) {
 }
 
 /* ================= ANTWORT & RUNDE ================= */
+
+/**
+ * Zentrale Antwort-Auswertung für alle Modi:
+ * - Statistik in stats[type][word]
+ * - Combo-/XP-Berechnung
+ * - Sound, Vibration, Konfetti
+ * - Streak, Meilensteine
+ * - 10er-Rundenauswertung (Modal)
+ */
 function afterAnswer(correct, type, word, extra) {
   const r = rec(type, word.word);
   r.total = (r.total||0) + 1;
@@ -617,6 +724,7 @@ function afterAnswer(correct, type, word, extra) {
   }
   saveStats();
 
+  /* Combo & XP: Basis 10 XP + bis zu +10 Bonus für Combos */
   if (correct) state.combo = (state.combo||0) + 1;
   else state.combo = 0;
   let xp = 0;
@@ -628,6 +736,7 @@ function afterAnswer(correct, type, word, extra) {
   }
   if (xp > 0) addXp(xp);
 
+  /* Feedback-Effekte */
   if (correct) {
     sfxCorrect(); vibrate(10); burstConfetti(10);
     if (state.combo >= 5 && state.combo % 5 === 0) {
@@ -638,6 +747,8 @@ function afterAnswer(correct, type, word, extra) {
   }
 
   touchStreak();
+
+  /* 10er-Fenster-Auswertung: nach 10 Antworten Popup */
   state.session.total++;
   state.session.windowTotal++;
   if (correct) { state.session.correct++; state.session.windowCorrect++; }
@@ -650,6 +761,8 @@ function afterAnswer(correct, type, word, extra) {
 }
 
 /* ================= DAILY MIX ================= */
+/* 10 zufällige Wörter, je eine zufällige Aufgabensorte.
+   Bei Deutsch: kein attr-Typ für Nicht-Nomen (Fallback: quiz). */
 export function startDailyMix() {
   clearAdvanceTimer();
   state.combo = 0;
