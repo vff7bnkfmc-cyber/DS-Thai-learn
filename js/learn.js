@@ -175,7 +175,6 @@ export function renderCards() {
   }
 
   const w = state.deck[state.deckIdx];
-  const c = stats.cards[w.word] || {};
   const s = getSrs(w.word);
   const srsLabel = s.reps === 0 ? U.newW : U.reviewed(s.reps, s.interval);
   const attrTxt = state.lang === 'thai'
@@ -199,7 +198,7 @@ export function renderCards() {
         <button class="speak" id="say" title="Vorlesen">🔊</button>
         <button class="speak mini" id="saySlow" title="Langsam vorlesen">🐢</button>
       </div>
-      <div class="counter">${state.deckIdx+1} / ${state.deck.length} · ✅${c.pass||0} ⬆️${c.hard||0} ❌${c.fail||0}</div>
+      <div class="counter">${state.deckIdx+1} / ${state.deck.length}</div>
       <div class="srs-meta">${srsLabel}</div>
     </div>`;
   attachChips(); bindSrsBtns();
@@ -220,7 +219,6 @@ export function renderCards() {
   view.querySelector('#say').addEventListener('click', e => { e.stopPropagation(); speak(w.word); });
   view.querySelector('#saySlow').addEventListener('click', e => { e.stopPropagation(); speak(w.word, true); });
 }
-
 /* ================= MODI HUB ================= */
 export function renderHub() {
   const U = ui();
