@@ -408,3 +408,43 @@ h3 { font-size:.98rem; margin:16px 0 8px; color: var(--text-accent); }
   100% { opacity:0; transform: translateY(-18px); }
 }
 .confetti-piece { position:fixed; border-radius:2px; pointer-events:none; z-index:150; will-change:transform, opacity; }
+/* === Pixel-Elefant (10er-Popup) === */
+.round-pet {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+.pet-wrap {
+  animation: petBob 2.5s ease-in-out infinite;
+  will-change: transform;
+}
+.pet-svg {
+  color: var(--accent);
+  display: block;
+  overflow: visible;
+}
+@keyframes petBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.pet-svg .pet-ear {
+  transform-origin: 100% 50%;
+  transform-box: fill-box;
+  animation: petEarWiggle 2.8s ease-in-out infinite;
+}
+@keyframes petEarWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-8deg); }
+}
+.pet-svg .pet-trunk {
+  transform-origin: 50% 0%;
+  transform-box: fill-box;
+  transform: rotate(0deg);
+}
+.pet-svg.celebrate .pet-trunk {
+  animation: petTrunkRaise 0.55s cubic-bezier(.2,1.4,.4,1) 0.3s forwards;
+}
+@keyframes petTrunkRaise {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(-120deg); }
+}
