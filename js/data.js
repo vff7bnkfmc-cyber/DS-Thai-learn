@@ -284,3 +284,19 @@ export const SLOGAN_PAIRS = [
   { de:'Kleine Schritte, große Wirkung', th:'ก้าว เล็กๆ ผลลัพธ์ ใหญ่' },
   { de:'Weiter so, du schaffst das!', th:'สู้ๆ คุณ ทำ ได้!' },
 ];
+/* ================= KONSTANTEN ================= */
+export const LS_PREFIX = 'thai-app-';
+export const LANG_KEY = LS_PREFIX + 'lang';
+export const OPTS_KEY = LS_PREFIX + 'opts';
+export const COMBINING = new Set([...'ัิีึืุู็่้๊๋์']);
+export const WORD_MS = [1, 5, 10, 20, 35, 50, 75, 100];
+export const STREAK_MS = [3, 7, 14, 30];
+export const DAILY_GOAL_XP = 100;
+export const FS_OPTS = [
+  { key:'small',  scale:0.88, labelKey:'fsSmall' },
+  { key:'normal', scale:1.00, labelKey:'fsNormal' },
+  { key:'large',  scale:1.15, labelKey:'fsLarge' },
+  { key:'xlarge', scale:1.30, labelKey:'fsXLarge' },
+];
+export const SUB_MODES = ['quiz','listen','sent','cloze','attr','write'];
+export const CONFETTI_COLORS = ['#e05a3a','#f08a4b','#ffd166','#7bc97b','#5aa9e6','#c77dff','#ff6b9d'];
