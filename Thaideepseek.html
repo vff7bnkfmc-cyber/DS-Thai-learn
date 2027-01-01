@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Lui Thai · Lernapp</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html {
+    font-size: calc(16px * var(--fs, 1));
+    margin:0; padding:0; height:100%; width:100%;
+    overflow:hidden; overscroll-behavior:none;
+    position:fixed; top:0; left:0;
+  }
+  body {
+    margin:0; padding:0; height:100%; width:100%;
+    overflow:hidden; overscroll-behavior:none;
+    background: linear-gradient(135deg,#ffecd2 0%,#fcb69f 100%);
+    touch-action: manipulation;
+    display:flex; justify-content:center;
+    font-family: system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Thai','Leelawadee UI','Thonburi',sans-serif;
+    color:#2d2d2d;
+  }
+  .app {
+    width:100%; max-width:600px; height:100%;
+    display:flex; flex-direction:column; overflow:hidden;
+    padding: calc(86px + env(safe-area-inset-top, 26px)) 14px 0;
+  }
+  .top-area { flex:0 0 auto; padding-bottom:8px; z-index:10; }
+
+  .topbar { position:relative; text-align:center; margin-bottom:14px; min-height:52px; }
+  .opts-btn { position:absolute; right:0; top:2px; }
+  .title-block { display:inline-block; padding:0 44px; max-width:100%; }
+  .brand-row { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; }
+  .brand-badge {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:3px 11px; border-radius:999px;
+    background: linear-gradient(120deg,#2d2d2d,#5a2a1c);
+    color:#ffe6c9; font-size:.72rem; font-weight:800; letter-spacing:1.1px; text-transform:uppercase;
+    box-shadow: 0 4px 12px rgba(45,45,45,.22);
+  }
+  .brand-dot { width:6px; height:6px; border-radius:50%; background:#ff9d5c; box-shadow:0 0 8px #ff9d5c; }
+  .level-pill {
+    display:inline-flex; align-items:center; gap:4px;
+    background:rgba(255,255,255,.72); border:1px solid #ffd9c6;
+    padding:3px 8px; border-radius:999px;
+    font-size:.72rem; font-weight:800; color:#8a4b32;
+    box-shadow:0 3px 10px rgba(0,0,0,.05);
+  }
+  .level-pill .lv-bar { width:28px; height:4px; background:#ffe6d9; border-radius:999px; overflow:hidden; }
+  .level-pill .lv-bar i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#e05a3a,#f08a4b); transition:width .4s ease; }
+
+  .app-title {
+    margin:4px 0 0; font-size:1.58rem; font-weight:900; letter-spacing:-.2px; line-height:1.1;
+    background: linear-gradient(115deg,#b83a1c 0%, #e05a3a 48%, #ff934f 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    display:inline-block;
+  }
+  .title-underline {
+    width:64px; height:3.5px; margin:6px auto 0; border-radius:999px;
+    background:linear-gradient(90deg,#c94a2a,#ff934f,#e05a3a); opacity:.9;
+  }
+  .slogan { margin-top:8px; transition:opacity .4s ease; opacity:1; max-width:100%; }
+  .slogan.fade { opacity:0; }
+  .slogan-main { display:block; font-size:1.32rem; font-weight:800; color:#7d3d24; line-height:1.3; letter-spacing:.1px; }
+  .slogan-sub { display:block; font-size:1rem; font-style:italic; color:#b56c4d; margin-top:3px; line-height:1.3; font-weight:500; }
+
+  .iconbtn { border:none; background:rgba(255,255,255,.68); width:38px; height:38px; border-radius:50%; font-size:1.05rem; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,.06); }
+
+  .daily-btn {
+    position:relative; display:flex; flex-direction:column; align-items:flex-start;
+    width:100%; border-radius:16px; padding:12px 16px; margin-bottom:14px;
+    background: rgba(255,255,255,.78); color:#7d3d24;
+    border:1.5px solid #ffd9c6; box-shadow:0 4px 12px rgba(0,0,0,.05);
+    cursor:pointer; text-align:left;
+    transition: background .2s, color .2s, box-shadow .2s, transform .15s, border-color .2s;
+  }
+  .daily-btn small { display:block; font-weight:500; font-size:.72rem; color:#9c7a6b; margin-top:2px; }
+  .daily-btn.active {
+    background:linear-gradient(135deg,#e05a3a,#f08a4b); color:#fff; border-color:transparent;
+    box-shadow:0 0 0 3px #e05a3a, 0 10px 24px rgba(224,90,58,.48);
+    transform:translateY(-1px);
+  }
+  .daily-btn.active small { color:rgba(255,255,255,.93); }
+  .daily-badge {
+    position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.55);
+    color:#fff; font-size:.7rem; font-weight:700; padding:4px 9px; border-radius:999px;
+    display:none; white-space:nowrap;
+  }
+  .daily-btn.active .daily-badge { display:inline-block; }
+
+  .tabs { display:flex; gap:7px; justify-content:center; flex-wrap:nowrap; padding:2px 0 6px; }
+  .tab {
+    flex:1 1 0; text-align:center; white-space:nowrap;
+    border:none; padding:9px 6px; border-radius:999px;
+    font-size:.82rem; background:rgba(255,255,255,.68);
+    cursor:pointer; font-weight:700; color:#8a4b32; transition: all .18s;
+  }
+  .tab.active { background:#e05a3a; color:#fff; box-shadow:0 4px 12px rgba(224,90,58,.38); transform:translateY(-1px); }
+
+  .scroll-area { flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding-bottom:110px; padding-top:10px; }
+  #view { background:#fff; border-radius:20px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.08); min-height:340px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .chip { border:1px solid #f0d0c0; background:#fff7f2; color:#8a4b32; padding:5px 12px; border-radius:999px; cursor:pointer; font-size:.78rem; font-weight:600; }
+  .chip.active { background:#e05a3a; color:#fff; border-color:#e05a3a; }
+  .empty { text-align:center; color:#999; padding:30px 0; }
+  .mix-head { display:flex; align-items:center; justify-content:space-between; font-size:.78rem; color:#8a4b32; font-weight:700; margin-bottom:12px; background:#fff7f2; padding:7px 11px; border-radius:10px; border:1px solid #ffe6d9; }
+
+  .hub-head { font-size:.86rem; font-weight:700; color:#8a4b32; margin-bottom:10px; text-align:center; }
+  .hub-grid { display:grid; grid-template-columns: repeat(2, 1fr); gap:10px; }
+  .hub-card {
+    position:relative; border:1px solid #ffe0d1; background:#fff9f5; border-radius:16px;
+    padding:14px 12px; text-align:left; cursor:pointer; transition: transform .14s, background .14s, box-shadow .14s;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .hub-card:active { transform:scale(.97); }
+  .hub-card:hover { background:#fff2e8; box-shadow:0 6px 14px rgba(224,90,58,.12); }
+  .hub-icon { font-size:1.45rem; line-height:1; margin-bottom:2px; }
+  .hub-title { font-weight:800; font-size:.94rem; color:#7d3d24; }
+  .hub-desc { font-size:.72rem; color:#8f7568; line-height:1.25; }
+  .hub-acc { margin-top:6px; align-self:flex-start; font-size:.7rem; font-weight:700; background:#ffe6d9; color:#c04f30; padding:2px 8px; border-radius:999px; }
+  .sub-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .back-hub { border:none; background:#fff2e8; color:#8a4b32; font-weight:700; font-size:.76rem; padding:5px 10px; border-radius:999px; cursor:pointer; }
+  .sub-pill { font-size:.76rem; font-weight:700; color:#c04f30; background:#ffe6d9; padding:4px 10px; border-radius:999px; }
+
+  .list { display:flex; flex-direction:column; gap:9px; }
+  .row { display:flex; align-items:center; gap:10px; background:#fff9f5; border-radius:14px; padding:11px 13px; border:1px solid #ffe6d9; }
+  .row.done { opacity:.6; }
+  .row .th { font-size:1.2rem; font-weight:600; min-width:88px; }
+  .row .meta { flex:1; font-size:.86rem; color:#6b6b6b; }
+  .row .rom { font-style:italic; }
+  .tone-tag { font-size:.7rem; color:#c0623f; margin-top:2px; }
+  .due-tag { font-size:.68rem; color:#2f7d2f; margin-top:2px; }
+  .due-tag.later { color:#a6791f; }
+  .ex-line { margin-top:5px; font-size:.75rem; color:#8a7a70; line-height:1.35; }
+  .ex-mean { font-style:italic; color:#b08a7a; }
+  .speak { border:none; background:#ffe6d9; border-radius:50%; width:38px; height:38px; font-size:1.05rem; cursor:pointer; flex-shrink:0; }
+  .speak.mini { width:34px; height:34px; font-size:.95rem; }
+
+  .card-wrap { text-align:center; }
+  .card { background:linear-gradient(135deg,#fff7f2,#ffe6d9); border-radius:18px; padding:30px 18px; min-height:160px;
+    display:flex; flex-direction:column; justify-content:center; align-items:center; cursor:pointer;
+    border:1px solid #ffd9c6; touch-action:none; user-select:none; transition:transform .2s, background .15s; }
+  .big { font-size:2rem; font-weight:700; }
+  .card-back { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .card-back .rom { font-size:1.1rem; font-style:italic; color:#c0623f; }
+  .card-back .de { font-size:1.4rem; font-weight:600; }
+  .card-back .ex-line { font-size:.8rem; margin-top:6px; max-width:90%; }
+  .hint { font-size:.76rem; color:#b08a7a; margin-top:10px; }
+  .swipe-hint { font-size:.72rem; color:#b08a7a; margin:10px 0 4px; }
+  .controls { display:flex; gap:10px; justify-content:center; margin-top:12px; flex-wrap:wrap; align-items:center; }
+  .btn { border:none; background:#ffe6d9; color:#8a4b32; padding:10px 15px; border-radius:12px; cursor:pointer; font-weight:600; font-size:.88rem; }
+  .btn.primary { background:#e05a3a; color:#fff; }
+  .counter { margin-top:8px; font-size:.76rem; color:#999; }
+  .srs-meta { font-size:.7rem; color:#b08a7a; margin-top:4px; }
+  .done { text-align:center; padding:16px 0; }
+  .srs-toggle { display:flex; gap:6px; justify-content:center; margin-bottom:10px; }
+  .srs-toggle .btn { padding:6px 11px; font-size:.75rem; }
+  .srs-toggle .btn.active { background:#e05a3a; color:#fff; }
+
+  .combo-row { display:flex; justify-content:center; margin-bottom:8px; }
+  .combo-pill {
+    display:inline-flex; align-items:center; gap:4px;
+    background:linear-gradient(135deg,#fff0c9,#ffe0a3);
+    color:#a6791f; font-weight:800; font-size:.78rem;
+    padding:4px 11px; border-radius:999px; border:1px solid #ffd166;
+    box-shadow:0 3px 10px rgba(230,170,40,.2);
+    animation: comboPop .35s cubic-bezier(.2,1.5,.4,1);
+  }
+  @keyframes comboPop { 0%{transform:scale(.7)} 60%{transform:scale(1.12)} 100%{transform:scale(1)} }
+
+  .q-head { text-align:center; font-size:.82rem; color:#8a4b32; font-weight:600; margin-bottom:10px; }
+  .q-word { text-align:center; font-size:2rem; font-weight:700; margin:6px 0; }
+  .q-say { display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:12px; }
+  .options { display:grid; gap:9px; }
+  .opt { border:1px solid #ffd9c6; background:#fff7f2; color:#2d2d2d; padding:13px; border-radius:12px; cursor:pointer; font-size:1rem; font-weight:600; transition:all .15s; }
+  .opt:hover { background:#ffe6d9; }
+  .opt.correct { background:#d4f5d4; border-color:#7bc97b; }
+  .opt.wrong { background:#ffdada; border-color:#e07b7b; }
+  .listen-wrap { display:flex; justify-content:center; align-items:center; gap:10px; margin:4px 0 14px; }
+  .listen-btn { display:block; width:78px; height:78px; border-radius:50%; border:none; background:#e05a3a; color:#fff; font-size:1.9rem; cursor:pointer; box-shadow:0 6px 16px rgba(224,90,58,.4); }
+  .listen-slow { width:42px; height:42px; border-radius:50%; border:1px solid #ffd9c6; background:#fff7f2; font-size:1.15rem; cursor:pointer; }
+  .tone-grid { grid-template-columns:repeat(2,1fr); }
+  .tone-opt { display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px; }
+  .tone-name { font-size:.82rem; }
+  .tone-mark { font-size:1.2rem; }
+  .tone-de { text-align:center; font-size:1.8rem; font-weight:700; margin:8px 0 4px; }
+
+  .cloze-sentence { text-align:center; font-size:1.45rem; font-weight:700; line-height:1.5; margin:10px 0 4px; }
+  .cloze-trans { text-align:center; font-size:.8rem; color:#b08a7a; font-style:italic; margin-bottom:14px; }
+  .sent-reveal { text-align:center; font-size:1.15rem; font-weight:600; margin:2px 0 12px; line-height:1.45; }
+  .sent-trans { font-size:.82rem; color:#b08a7a; font-style:italic; font-weight:400; margin-top:2px; }
+  mark { background:#ffe6b3; color:inherit; padding:0 3px; border-radius:4px; }
+
+  .write-q { text-align:center; margin-bottom:12px; }
+  .winput { width:100%; font-size:1.5rem; padding:12px; border-radius:12px; border:2px solid #ffd9c6; text-align:center; font-family:inherit; }
+  .winput:focus { outline:none; border-color:#e05a3a; }
+  .palette { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:14px 0; }
+  .pch { min-width:40px; height:40px; border-radius:10px; border:1px solid #ffd9c6; background:#fff7f2; font-size:1.15rem; cursor:pointer; font-family:inherit; }
+  .pch:active { background:#ffe6d9; }
+  .write-result { text-align:center; }
+  .res-percent { font-size:1.9rem; font-weight:700; color:#e05a3a; margin:8px 0 2px; }
+  .res-percent.perfect { color:#2f7d2f; }
+  .res-detail { font-size:.8rem; color:#999; margin-bottom:10px; }
+  .res-line { margin:8px 0; font-size:.98rem; }
+  .res-label { color:#999; font-size:.82rem; }
+  .res-line .th { font-size:1.35rem; font-weight:600; }
+  .res-line .rom { font-style:italic; color:#c0623f; }
+
+  .progress-card { background:#fff7f2; border:1px solid #ffe6d9; border-radius:14px; padding:12px 14px; margin-bottom:14px; }
+  .pc-row { display:flex; justify-content:space-between; font-size:.82rem; font-weight:700; color:#7d3d24; }
+  .pc-bar { height:8px; background:#ffe6d9; border-radius:999px; overflow:hidden; margin-top:5px; }
+  .pc-bar i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#e05a3a,#f08a4b); transition:width .4s ease; }
+  .pc-bar.goal i { background:linear-gradient(90deg,#7bc97b,#5aa9e6); }
+
+  .stat-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
+  .stat-box { background:#fff7f2; border:1px solid #ffe6d9; border-radius:14px; padding:12px; text-align:center; }
+  .stat-num { font-size:1.45rem; font-weight:700; color:#e05a3a; }
+  .stat-label { font-size:.72rem; color:#6b6b6b; margin-top:2px; }
+  .stat-cat { font-size:.86rem; padding:6px 0; border-bottom:1px solid #f5e6dd; }
+  h3 { font-size:.98rem; margin:16px 0 8px; color:#8a4b32; }
+  .table-wrap { overflow-x:auto; }
+  .stat-table { width:100%; border-collapse:collapse; font-size:.76rem; }
+  .stat-table th, .stat-table td { padding:6px 8px; text-align:left; border-bottom:1px solid #f5e6dd; white-space:nowrap; }
+  .stat-table th { color:#8a4b32; font-weight:600; }
+  .stat-table .th { font-size:1rem; }
+
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; z-index:100; padding:20px; }
+  .modal-card { background:#fff; border-radius:20px; padding:22px; width:100%; max-width:360px; text-align:center; animation: modalIn .35s cubic-bezier(.2,1.4,.4,1); max-height:86vh; overflow-y:auto; cursor:pointer; }
+  .modal-card.compact { padding:16px 18px; max-width:280px; }
+  @keyframes modalIn { from { transform:scale(.7); opacity:0 } to { transform:scale(1); opacity:1 } }
+  .modal-emoji { font-size:2.8rem; animation: pop .6s ease; }
+  .modal-emoji.small { font-size:2rem; animation: pop .5s ease; }
+  @keyframes pop { 0%{transform:scale(0)} 60%{transform:scale(1.3)} 100%{transform:scale(1)} }
+  .modal-title { font-weight:700; font-size:1.05rem; margin:8px 0 4px; color:#e05a3a; }
+  .modal-text { color:#6b6b6b; margin-bottom:16px; font-size:.92rem; }
+  .round-score { font-size:1.8rem; font-weight:800; color:#e05a3a; margin:2px 0 8px; }
+  .round-bar { height:8px; background:#ffe6d9; border-radius:999px; overflow:hidden; margin:0 auto 8px; width:85%; }
+  .round-bar i { display:block; height:100%; background:linear-gradient(90deg,#e05a3a,#f08a4b); border-radius:999px; transition:width .5s ease; }
+  .round-hint { font-size:.7rem; color:#b08a7a; }
+  .opt-row { display:flex; align-items:center; gap:10px; padding:9px 0; font-size:.92rem; text-align:left; cursor:pointer; }
+  .opt-row input { width:18px; height:18px; }
+  .opt-sep { height:1px; background:#f0e0d6; margin:12px 0; }
+  .opt-sub { font-weight:600; color:#8a4b32; margin-bottom:8px; font-size:.9rem; text-align:left; }
+  .seg-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .seg-btn { flex:1 1 auto; border:none; background:#fff7f2; border:1px solid #ffd9c6; color:#8a4b32; padding:8px 10px; border-radius:10px; font-weight:600; font-size:.8rem; cursor:pointer; }
+  .seg-btn.active { background:#e05a3a; color:#fff; border-color:#e05a3a; }
+
+  .toast {
+    position: fixed; left: 50%; top: calc(18px + env(safe-area-inset-top, 0px));
+    transform: translate(-50%, -24px); opacity: 0; pointer-events: none;
+    background: #fff; color: #e05a3a; font-weight: 700; font-size: .92rem;
+    padding: 9px 18px; border-radius: 999px; border: 1px solid #ffd9c6;
+    box-shadow: 0 10px 28px rgba(224,90,58,.25);
+    transition: transform .45s cubic-bezier(.2,1.4,.4,1), opacity .35s ease;
+    z-index: 130; white-space: nowrap;
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+  .xp-float {
+    position: fixed; left: 16px; top: calc(56px + env(safe-area-inset-top, 0px));
+    z-index: 140; font-weight: 800; font-size: .86rem; color: #e05a3a;
+    background: #fff; border: 1px solid #ffd9c6; padding: 3px 9px;
+    border-radius: 999px; pointer-events: none;
+    animation: xpRise .95s ease forwards;
+    box-shadow: 0 4px 12px rgba(224,90,58,.18);
+  }
+  @keyframes xpRise {
+    0% { opacity:0; transform: translateY(8px) scale(.9); }
+    15% { opacity:1; transform: translateY(0) scale(1); }
+    70% { opacity:1; transform: translateY(-6px); }
+    100% { opacity:0; transform: translateY(-18px); }
+  }
+  .confetti-piece { position: fixed; border-radius: 2px; pointer-events: none; z-index: 150; will-change: transform, opacity; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-area">
+    <header class="topbar">
+      <button class="iconbtn opts-btn" id="optsBtn" title="Optionen">⚙️</button>
+      <div class="title-block">
+        <div class="brand-row">
+          <span class="brand-badge"><span class="brand-dot"></span><span id="brandTag"></span></span>
+          <span class="level-pill" id="levelPill">⭐<span id="levelNum">1</span><span class="lv-bar"><i id="xpBar"></i></span></span>
+        </div>
+        <h1 class="app-title" id="appTitle"></h1>
+        <div class="title-underline"></div>
+        <div class="slogan" id="slogan">
+          <span class="slogan-main" id="sloganMain"></span>
+          <span class="slogan-sub" id="sloganSub"></span>
+        </div>
+      </div>
+    </header>
+
+    <button class="daily-btn" id="dailyBtn">
+      <span id="dailyTitle"></span>
+      <small id="dailySub"></small>
+      <span class="daily-badge" id="dailyBadge"></span>
+    </button>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-mode="learn"></button>
+      <button class="tab" data-mode="cards"></button>
+      <button class="tab" data-mode="hub"></button>
+      <button class="tab" data-mode="stats"></button>
+    </nav>
+  </div>
+
+  <div class="scroll-area" id="scrollArea">
+    <main id="view"></main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* ================= DATEN ================= */
+const LANGS = {
+  thai: {
+    ui: 'de', speech: 'th-TH', brandTag: 'LUI THAI', title: 'ลุยไทย!',
+    vocab: [
+      { word:'สวัสดี', rom:'sawasdee', mean:'Hallo', cat:'Begrüßung', attr:'low', ex:'สวัสดีครับ ยินดีที่ได้รู้จัก', exMean:'Hallo, schön dich kennenzulernen' },
+      { word:'ขอบคุณ', rom:'khop khun', mean:'Danke', cat:'Begrüßung', attr:'low', ex:'ขอบคุณมากครับ', exMean:'Vielen Dank' },
+      { word:'ใช่', rom:'chai', mean:'Ja', cat:'Begrüßung', attr:'falling', ex:'ใช่ครับ ผมเห็นด้วย', exMean:'Ja, ich stimme zu' },
+      { word:'ไม่', rom:'mai', mean:'Nein', cat:'Begrüßung', attr:'falling', ex:'ไม่ครับ ผมไม่ชอบ', exMean:'Nein, ich mag es nicht' },
+      { word:'ขอโทษ', rom:'kho thot', mean:'Entschuldigung', cat:'Begrüßung', attr:'rising', ex:'ขอโทษครับ ผมมาสาย', exMean:'Entschuldigung, ich bin spät' },
+      { word:'ลาก่อน', rom:'la kon', mean:'Auf Wiedersehen', cat:'Begrüßung', attr:'mid', ex:'ลาก่อนครับ แล้วเจอกันใหม่', exMean:'Auf Wiedersehen, bis bald' },
+      { word:'ครับ', rom:'khrap', mean:'(höflich, männl.)', cat:'Begrüßung', attr:'high', ex:'ครับ ผมเข้าใจแล้ว', exMean:'Ja (höflich), ich verstehe' },
+      { word:'ค่ะ', rom:'kha', mean:'Ja (höflich, weibl.)', cat:'Begrüßung', attr:'falling', ex:'ค่ะ ดิฉันเข้าใจ', exMean:'Ja, ich verstehe' },
+      { word:'ไม่เป็นไร', rom:'mai pen rai', mean:'Kein Problem', cat:'Begrüßung', attr:'mid', ex:'ไม่เป็นไรครับ', exMean:'Kein Problem' },
+      { word:'ยินดี', rom:'yindi', mean:'erfreut / gern', cat:'Begrüßung', attr:'mid', ex:'ยินดีที่ได้รู้จัก', exMean:'Freut mich, dich kennenzulernen' },
+      { word:'ช่วยด้วย', rom:'chuay duay', mean:'Hilfe!', cat:'Begrüßung', attr:'falling', ex:'ช่วยด้วยครับ!', exMean:'Hilfe bitte!' },
+      { word:'ระวัง', rom:'rawang', mean:'Vorsicht', cat:'Begrüßung', attr:'mid', ex:'ระวังรถนะ', exMean:'Pass auf das Auto auf' },
+      { word:'สบายดีไหม', rom:'sabai dee mai', mean:'Wie geht es dir?', cat:'Begrüßung', attr:'mid', ex:'คุณสบายดีไหม', exMean:'Geht es dir gut?' },
+
+      { word:'ศูนย์', rom:'sun', mean:'null', cat:'Zahlen', attr:'mid', ex:'ศูนย์ถึงเก้า', exMean:'Null bis neun' },
+      { word:'หนึ่ง', rom:'nueng', mean:'eins', cat:'Zahlen', attr:'low', ex:'ฉันมีหนึ่งคน', exMean:'Ich habe eine Person' },
+      { word:'สอง', rom:'song', mean:'zwei', cat:'Zahlen', attr:'rising', ex:'สองคนครับ', exMean:'Zwei Personen' },
+      { word:'สาม', rom:'sam', mean:'drei', cat:'Zahlen', attr:'rising', ex:'สามโมงเย็น', exMean:'Drei Uhr nachmittags' },
+      { word:'สี่', rom:'si', mean:'vier', cat:'Zahlen', attr:'low', ex:'สี่บาทครับ', exMean:'Vier Baht' },
+      { word:'ห้า', rom:'ha', mean:'fünf', cat:'Zahlen', attr:'falling', ex:'ห้านาที', exMean:'Fünf Minuten' },
+      { word:'หก', rom:'hok', mean:'sechs', cat:'Zahlen', attr:'low', ex:'หกโมงเช้า', exMean:'Sechs Uhr morgens' },
+      { word:'เจ็ด', rom:'chet', mean:'sieben', cat:'Zahlen', attr:'low', ex:'เจ็ดวัน', exMean:'Sieben Tage' },
+      { word:'แปด', rom:'paet', mean:'acht', cat:'Zahlen', attr:'low', ex:'แปดโมง', exMean:'Acht Uhr' },
+      { word:'เก้า', rom:'kao', mean:'neun', cat:'Zahlen', attr:'falling', ex:'เก้าโมงเช้า', exMean:'Neun Uhr morgens' },
+      { word:'สิบ', rom:'sip', mean:'zehn', cat:'Zahlen', attr:'low', ex:'สิบบาท', exMean:'Zehn Baht' },
+      { word:'สิบเอ็ด', rom:'sip et', mean:'elf', cat:'Zahlen', attr:'low', ex:'สิบเอ็ดโมง', exMean:'Elf Uhr' },
+      { word:'สิบสอง', rom:'sip song', mean:'zwölf', cat:'Zahlen', attr:'rising', ex:'สิบสองเดือน', exMean:'Zwölf Monate' },
+      { word:'ยี่สิบ', rom:'yi sip', mean:'zwanzig', cat:'Zahlen', attr:'falling', ex:'ยี่สิบบาท', exMean:'Zwanzig Baht' },
+      { word:'ร้อย', rom:'roi', mean:'hundert', cat:'Zahlen', attr:'high', ex:'หนึ่งร้อยบาท', exMean:'Einhundert Baht' },
+      { word:'พัน', rom:'phan', mean:'tausend', cat:'Zahlen', attr:'mid', ex:'หนึ่งพันบาท', exMean:'Eintausend Baht' },
+      { word:'ครึ่ง', rom:'khrueng', mean:'halb', cat:'Zahlen', attr:'falling', ex:'ครึ่งชั่วโมง', exMean:'Eine halbe Stunde' },
+
+      { word:'ข้าว', rom:'khao', mean:'Reis', cat:'Essen', attr:'falling', ex:'ข้าวผัดอร่อยมาก', exMean:'Gebratener Reis ist sehr lecker' },
+      { word:'น้ำ', rom:'nam', mean:'Wasser', cat:'Essen', attr:'falling', ex:'ขอน้ำหนึ่งแก้ว', exMean:'Ein Glas Wasser bitte' },
+      { word:'ไก่', rom:'kai', mean:'Hähnchen', cat:'Essen', attr:'low', ex:'ไก่ผัดขิง', exMean:'Hähnchen mit Ingwer' },
+      { word:'หมู', rom:'mu', mean:'Schweinefleisch', cat:'Essen', attr:'rising', ex:'หมูย่าง', exMean:'Gegrilltes Schweinefleisch' },
+      { word:'ปลา', rom:'pla', mean:'Fisch', cat:'Essen', attr:'mid', ex:'ปลาทอด', exMean:'Frittierter Fisch' },
+      { word:'เผ็ด', rom:'phet', mean:'scharf', cat:'Essen', attr:'low', ex:'อาหารเผ็ดมาก', exMean:'Das Essen ist sehr scharf' },
+      { word:'อร่อย', rom:'aroi', mean:'lecker', cat:'Essen', attr:'low', ex:'อาหารอร่อย', exMean:'Das Essen ist lecker' },
+      { word:'หิว', rom:'hio', mean:'hungrig', cat:'Essen', attr:'rising', ex:'ผมหิวแล้ว', exMean:'Ich habe Hunger' },
+      { word:'ผลไม้', rom:'phonlamai', mean:'Obst', cat:'Essen', attr:'rising', ex:'ผลไม้สด', exMean:'Frisches Obst' },
+      { word:'กล้วย', rom:'kluay', mean:'Banane', cat:'Essen', attr:'falling', ex:'กล้วยหอม', exMean:'Duftbanane' },
+      { word:'มะม่วง', rom:'mamuang', mean:'Mango', cat:'Essen', attr:'falling', ex:'มะม่วงสุก', exMean:'Reife Mango' },
+      { word:'ชา', rom:'cha', mean:'Tee', cat:'Essen', attr:'mid', ex:'ชาเย็น', exMean:'Eistee' },
+      { word:'กาแฟ', rom:'kafae', mean:'Kaffee', cat:'Essen', attr:'mid', ex:'กาแฟร้อน', exMean:'Heißer Kaffee' },
+      { word:'เบียร์', rom:'bia', mean:'Bier', cat:'Essen', attr:'mid', ex:'เบียร์เย็น', exMean:'Kaltes Bier' },
+      { word:'ไข่', rom:'khai', mean:'Ei', cat:'Essen', attr:'low', ex:'ไข่เจียว', exMean:'Omelett' },
+      { word:'ผัก', rom:'phak', mean:'Gemüse', cat:'Essen', attr:'low', ex:'ผักสด', exMean:'Frisches Gemüse' },
+      { word:'เนื้อ', rom:'nuea', mean:'Fleisch', cat:'Essen', attr:'high', ex:'เนื้อวัว', exMean:'Rindfleisch' },
+      { word:'แกง', rom:'kaeng', mean:'Curry', cat:'Essen', attr:'mid', ex:'แกงเผ็ด', exMean:'Scharfes Curry' },
+      { word:'ขนม', rom:'khanom', mean:'Süßigkeit / Snack', cat:'Essen', attr:'rising', ex:'ขนมไทย', exMean:'Thailändische Süßigkeit' },
+      { word:'หวาน', rom:'wan', mean:'süß', cat:'Essen', attr:'rising', ex:'ชาหวาน', exMean:'Süßer Tee' },
+      { word:'เค็ม', rom:'khem', mean:'salzig', cat:'Essen', attr:'mid', ex:'ซอสเค็ม', exMean:'Salzige Soße' },
+      { word:'เปรี้ยว', rom:'priao', mean:'sauer', cat:'Essen', attr:'falling', ex:'มะนาวเปรี้ยว', exMean:'Die Limette ist sauer' },
+      { word:'จาน', rom:'chan', mean:'Teller', cat:'Essen', attr:'mid', ex:'จานนี้', exMean:'Dieser Teller' },
+      { word:'ช้อน', rom:'chon', mean:'Löffel', cat:'Essen', attr:'high', ex:'ช้อนส้อม', exMean:'Löffel und Gabel' },
+      { word:'แก้ว', rom:'kaeo', mean:'Glas', cat:'Essen', attr:'falling', ex:'แก้วน้ำ', exMean:'Wasserglas' },
+
+      { word:'ไป', rom:'pai', mean:'gehen', cat:'Verben', attr:'mid', ex:'ไปตลาดกัน', exMean:'Gehen wir zum Markt' },
+      { word:'มา', rom:'ma', mean:'kommen', cat:'Verben', attr:'mid', ex:'มานี่ครับ', exMean:'Komm hierher' },
+      { word:'กิน', rom:'kin', mean:'essen', cat:'Verben', attr:'mid', ex:'กินข้าวกัน', exMean:'Lass uns essen' },
+      { word:'ดื่ม', rom:'duem', mean:'trinken', cat:'Verben', attr:'low', ex:'ดื่มน้ำเยอะๆ', exMean:'Trink viel Wasser' },
+      { word:'อยาก', rom:'yak', mean:'wollen', cat:'Verben', attr:'low', ex:'อยากไปเที่ยว', exMean:'Ich möchte reisen' },
+      { word:'มี', rom:'mi', mean:'haben', cat:'Verben', attr:'mid', ex:'มีห้องว่างไหม', exMean:'Haben Sie ein freies Zimmer?' },
+      { word:'รัก', rom:'rak', mean:'lieben', cat:'Verben', attr:'high', ex:'ฉันรักคุณ', exMean:'Ich liebe dich' },
+      { word:'ชอบ', rom:'chop', mean:'mögen', cat:'Verben', attr:'falling', ex:'ฉันชอบอาหารไทย', exMean:'Ich mag thailändisches Essen' },
+      { word:'ต้องการ', rom:'tongkan', mean:'brauchen / wollen', cat:'Verben', attr:'mid', ex:'ฉันต้องการความช่วยเหลือ', exMean:'Ich brauche Hilfe' },
+      { word:'พูด', rom:'phut', mean:'sprechen', cat:'Verben', attr:'falling', ex:'พูดภาษาไทย', exMean:'Thai sprechen' },
+      { word:'ฟัง', rom:'fang', mean:'hören', cat:'Verben', attr:'mid', ex:'ฟังเพลง', exMean:'Musik hören' },
+      { word:'อ่าน', rom:'an', mean:'lesen', cat:'Verben', attr:'low', ex:'อ่านหนังสือ', exMean:'Ein Buch lesen' },
+      { word:'เขียน', rom:'khian', mean:'schreiben', cat:'Verben', attr:'rising', ex:'เขียนชื่อ', exMean:'Den Namen schreiben' },
+      { word:'ซื้อ', rom:'sue', mean:'kaufen', cat:'Verben', attr:'high', ex:'ซื้อผลไม้', exMean:'Obst kaufen' },
+      { word:'ขาย', rom:'khai', mean:'verkaufen', cat:'Verben', attr:'rising', ex:'ขายอาหาร', exMean:'Essen verkaufen' },
+      { word:'จ่าย', rom:'chai', mean:'bezahlen', cat:'Verben', attr:'low', ex:'จ่ายเงิน', exMean:'Geld bezahlen' },
+      { word:'นอน', rom:'non', mean:'schlafen', cat:'Verben', attr:'mid', ex:'นอนหลับ', exMean:'Schlafen' },
+      { word:'ทำงาน', rom:'tham ngan', mean:'arbeiten', cat:'Verben', attr:'mid', ex:'ทำงานทุกวัน', exMean:'Jeden Tag arbeiten' },
+      { word:'เรียน', rom:'rian', mean:'lernen', cat:'Verben', attr:'mid', ex:'เรียนภาษาไทย', exMean:'Thai lernen' },
+      { word:'เข้าใจ', rom:'khao chai', mean:'verstehen', cat:'Verben', attr:'falling', ex:'ฉันเข้าใจ', exMean:'Ich verstehe' },
+      { word:'รู้', rom:'ru', mean:'wissen', cat:'Verben', attr:'high', ex:'ฉันรู้', exMean:'Ich weiß' },
+      { word:'ช่วย', rom:'chuay', mean:'helfen', cat:'Verben', attr:'falling', ex:'ช่วยฉันหน่อย', exMean:'Hilf mir bitte' },
+      { word:'เปิด', rom:'poet', mean:'öffnen', cat:'Verben', attr:'low', ex:'เปิดประตู', exMean:'Die Tür öffnen' },
+      { word:'ปิด', rom:'pit', mean:'schließen', cat:'Verben', attr:'low', ex:'ปิดร้าน', exMean:'Den Laden schließen' },
+      { word:'อยู่', rom:'yu', mean:'sein / wohnen', cat:'Verben', attr:'low', ex:'ฉันอยู่บ้าน', exMean:'Ich bin zu Hause' },
+
+      { word:'บ้าน', rom:'ban', mean:'Haus', cat:'Orte', attr:'falling', ex:'บ้านของฉันอยู่ที่นี่', exMean:'Mein Haus ist hier' },
+      { word:'โรงแรม', rom:'rongraem', mean:'Hotel', cat:'Orte', attr:'mid', ex:'โรงแรมอยู่ใกล้ไหม', exMean:'Ist das Hotel in der Nähe?' },
+      { word:'ตลาด', rom:'talat', mean:'Markt', cat:'Orte', attr:'low', ex:'ตลาดเปิดกี่โมง', exMean:'Wann öffnet der Markt?' },
+      { word:'ร้านอาหาร', rom:'ran ahan', mean:'Restaurant', cat:'Orte', attr:'falling', ex:'ร้านอาหารนี้ดังมาก', exMean:'Dieses Restaurant ist sehr bekannt' },
+      { word:'ห้องน้ำ', rom:'hong nam', mean:'Toilette', cat:'Orte', attr:'falling', ex:'ห้องน้ำอยู่ที่ไหน', exMean:'Wo ist die Toilette?' },
+      { word:'โรงเรียน', rom:'rongrian', mean:'Schule', cat:'Orte', attr:'mid', ex:'โรงเรียนอยู่ใกล้', exMean:'Die Schule ist nah' },
+      { word:'โรงพยาบาล', rom:'rongphayaban', mean:'Krankenhaus', cat:'Orte', attr:'mid', ex:'โรงพยาบาลใหญ่', exMean:'Das Krankenhaus ist groß' },
+      { word:'ร้านขายยา', rom:'ran khai ya', mean:'Apotheke', cat:'Orte', attr:'rising', ex:'ร้านขายยาอยู่ไหน', exMean:'Wo ist die Apotheke?' },
+      { word:'ธนาคาร', rom:'thanakhan', mean:'Bank', cat:'Orte', attr:'mid', ex:'ธนาคารเปิดกี่โมง', exMean:'Wann öffnet die Bank?' },
+      { word:'สถานีรถไฟ', rom:'sathani rotfai', mean:'Bahnhof', cat:'Orte', attr:'mid', ex:'สถานีรถไฟใกล้ไหม', exMean:'Ist der Bahnhof nah?' },
+      { word:'สนามบิน', rom:'sanambin', mean:'Flughafen', cat:'Orte', attr:'mid', ex:'สนามบินใหญ่', exMean:'Der Flughafen ist groß' },
+      { word:'ร้านกาแฟ', rom:'ran kafae', mean:'Café', cat:'Orte', attr:'mid', ex:'ร้านกาแฟนี้ดี', exMean:'Dieses Café ist gut' },
+      { word:'สวนสาธารณะ', rom:'suan satharana', mean:'Park', cat:'Orte', attr:'mid', ex:'สวนสาธารณะสวย', exMean:'Der Park ist schön' },
+      { word:'วัด', rom:'wat', mean:'Tempel', cat:'Orte', attr:'high', ex:'วัดไทยสวย', exMean:'Der thailändische Tempel ist schön' },
+      { word:'ตลาดนัด', rom:'talat nat', mean:'Wochenmarkt', cat:'Orte', attr:'low', ex:'ตลาดนัดวันเสาร์', exMean:'Samstagsmarkt' },
+      { word:'ถนน', rom:'thanon', mean:'Straße', cat:'Orte', attr:'rising', ex:'ถนนใหญ่', exMean:'Breite Straße' },
+      { word:'ห้องสมุด', rom:'hong samut', mean:'Bibliothek', cat:'Orte', attr:'low', ex:'ห้องสมุดเงียบ', exMean:'Die Bibliothek ist ruhig' },
+      { word:'สำนักงาน', rom:'samnakngan', mean:'Büro', cat:'Orte', attr:'mid', ex:'สำนักงานอยู่ชั้นสาม', exMean:'Das Büro ist im dritten Stock' },
+      { word:'ร้านหนังสือ', rom:'ran nangsue', mean:'Buchladen', cat:'Orte', attr:'rising', ex:'ร้านหนังสือเปิดแล้ว', exMean:'Der Buchladen ist offen' },
+      { word:'ชายหาด', rom:'chai hat', mean:'Strand', cat:'Orte', attr:'mid', ex:'ชายหาดสวยมาก', exMean:'Der Strand ist sehr schön' },
+    ]
+  },
+  german: {
+    ui: 'th', speech: 'de-DE', brandTag: 'DEUTSCH', title: 'ลุยเยอรมัน!',
+    vocab: [
+      { word:'der Hund', rom:'', mean:'สุนัข', cat:'der', attr:'der', ex:'Der Hund bellt.', exMean:'สุนัขเห่า' },
+      { word:'der Tisch', rom:'', mean:'โต๊ะ', cat:'der', attr:'der', ex:'Der Tisch ist aus Holz.', exMean:'โต๊ะทำจากไม้' },
+      { word:'der Stuhl', rom:'', mean:'เก้าอี้', cat:'der', attr:'der', ex:'Der Stuhl ist bequem.', exMean:'เก้าอี้นั่งสบาย' },
+      { word:'der Mann', rom:'', mean:'ผู้ชาย', cat:'der', attr:'der', ex:'Der Mann arbeitet.', exMean:'ผู้ชายกำลังทำงาน' },
+      { word:'der Apfel', rom:'', mean:'แอปเปิล', cat:'der', attr:'der', ex:'Der Apfel ist rot.', exMean:'แอปเปิลสีแดง' },
+      { word:'der Bahnhof', rom:'', mean:'สถานีรถไฟ', cat:'der', attr:'der', ex:'Der Bahnhof ist nah.', exMean:'สถานีรถไฟใกล้' },
+      { word:'der Schlüssel', rom:'', mean:'กุญแจ', cat:'der', attr:'der', ex:'Der Schlüssel liegt hier.', exMean:'กุญแจอยู่ที่นี่' },
+      { word:'der Käse', rom:'', mean:'ชีส', cat:'der', attr:'der', ex:'Der Käse riecht stark.', exMean:'ชีสมีกลิ่นแรง' },
+      { word:'der Zug', rom:'', mean:'รถไฟ', cat:'der', attr:'der', ex:'Der Zug fährt ab.', exMean:'รถไฟออก' },
+      { word:'der Vater', rom:'', mean:'พ่อ', cat:'der', attr:'der', ex:'Der Vater liest.', exMean:'พ่ออ่านหนังสือ' },
+      { word:'der Lehrer', rom:'', mean:'ครู', cat:'der', attr:'der', ex:'Der Lehrer erklärt.', exMean:'ครูอธิบาย' },
+      { word:'der Arzt', rom:'', mean:'หมอ', cat:'der', attr:'der', ex:'Der Arzt hilft.', exMean:'หมอช่วย' },
+      { word:'der Freund', rom:'', mean:'เพื่อน', cat:'der', attr:'der', ex:'Der Freund kommt.', exMean:'เพื่อนมา' },
+      { word:'der Bruder', rom:'', mean:'พี่ชาย', cat:'der', attr:'der', ex:'Der Bruder spielt.', exMean:'พี่ชายเล่น' },
+      { word:'der Wein', rom:'', mean:'ไวน์', cat:'der', attr:'der', ex:'Der Wein ist rot.', exMean:'ไวน์แดง' },
+      { word:'der Kaffee', rom:'', mean:'กาแฟ', cat:'der', attr:'der', ex:'Der Kaffee ist heiß.', exMean:'กาแฟร้อน' },
+      { word:'der Ball', rom:'', mean:'ลูกบอล', cat:'der', attr:'der', ex:'Der Ball ist rund.', exMean:'ลูกบอลกลม' },
+      { word:'der Baum', rom:'', mean:'ต้นไม้', cat:'der', attr:'der', ex:'Der Baum ist groß.', exMean:'ต้นไม้ใหญ่' },
+
+      { word:'die Katze', rom:'', mean:'แมว', cat:'die', attr:'die', ex:'Die Katze schläft.', exMean:'แมวนอนหลับ' },
+      { word:'die Frau', rom:'', mean:'ผู้หญิง', cat:'die', attr:'die', ex:'Die Frau liest.', exMean:'ผู้หญิงกำลังอ่าน' },
+      { word:'die Tür', rom:'', mean:'ประตู', cat:'die', attr:'die', ex:'Die Tür ist offen.', exMean:'ประตูเปิดอยู่' },
+      { word:'die Straße', rom:'', mean:'ถนน', cat:'die', attr:'die', ex:'Die Straße ist lang.', exMean:'ถนนยาว' },
+      { word:'die Milch', rom:'', mean:'นม', cat:'die', attr:'die', ex:'Die Milch ist frisch.', exMean:'นมสด' },
+      { word:'die Suppe', rom:'', mean:'ซุป', cat:'die', attr:'die', ex:'Die Suppe ist heiß.', exMean:'ซุปร้อน' },
+      { word:'die Zeitung', rom:'', mean:'หนังสือพิมพ์', cat:'die', attr:'die', ex:'Die Zeitung kommt morgen.', exMean:'หนังสือพิมพ์มาพรุ่งนี้' },
+      { word:'die Mutter', rom:'', mean:'แม่', cat:'die', attr:'die', ex:'Die Mutter kocht.', exMean:'แม่ทำอาหาร' },
+      { word:'die Stadt', rom:'', mean:'เมือง', cat:'die', attr:'die', ex:'Die Stadt ist schön.', exMean:'เมืองสวย' },
+      { word:'die Blume', rom:'', mean:'ดอกไม้', cat:'die', attr:'die', ex:'Die Blume duftet.', exMean:'ดอกไม้หอม' },
+      { word:'die Schwester', rom:'', mean:'พี่สาว', cat:'die', attr:'die', ex:'Die Schwester singt.', exMean:'พี่สาวร้องเพลง' },
+      { word:'die Schule', rom:'', mean:'โรงเรียน', cat:'die', attr:'die', ex:'Die Schule ist groß.', exMean:'โรงเรียนใหญ่' },
+      { word:'die Küche', rom:'', mean:'ครัว', cat:'die', attr:'die', ex:'Die Küche ist sauber.', exMean:'ครัวสะอาด' },
+      { word:'die Lampe', rom:'', mean:'โคมไฟ', cat:'die', attr:'die', ex:'Die Lampe ist hell.', exMean:'โคมไฟสว่าง' },
+      { word:'die Tasche', rom:'', mean:'กระเป๋า', cat:'die', attr:'die', ex:'Die Tasche ist neu.', exMean:'กระเป๋าใหม่' },
+      { word:'die Uhr', rom:'', mean:'นาฬิกา', cat:'die', attr:'die', ex:'Die Uhr ist alt.', exMean:'นาฬิกาเก่า' },
+      { word:'die Nacht', rom:'', mean:'กลางคืน', cat:'die', attr:'die', ex:'Die Nacht ist still.', exMean:'กลางคืนเงียบ' },
+      { word:'die Woche', rom:'', mean:'สัปดาห์', cat:'die', attr:'die', ex:'Die Woche ist kurz.', exMean:'สัปดาห์สั้น' },
+
+      { word:'das Haus', rom:'', mean:'บ้าน', cat:'das', attr:'das', ex:'Das Haus ist groß.', exMean:'บ้านหลังใหญ่' },
+      { word:'das Buch', rom:'', mean:'หนังสือ', cat:'das', attr:'das', ex:'Das Buch ist interessant.', exMean:'หนังสือเล่มนี้น่าสนใจ' },
+      { word:'das Wasser', rom:'', mean:'น้ำ', cat:'das', attr:'das', ex:'Das Wasser ist kalt.', exMean:'น้ำเย็น' },
+      { word:'das Kind', rom:'', mean:'เด็ก', cat:'das', attr:'das', ex:'Das Kind spielt.', exMean:'เด็กกำลังเล่น' },
+      { word:'das Auto', rom:'', mean:'รถ', cat:'das', attr:'das', ex:'Das Auto ist schnell.', exMean:'รถเร็ว' },
+      { word:'das Brot', rom:'', mean:'ขนมปัง', cat:'das', attr:'das', ex:'Das Brot schmeckt gut.', exMean:'ขนมปังอร่อย' },
+      { word:'das Zimmer', rom:'', mean:'ห้อง', cat:'das', attr:'das', ex:'Das Zimmer ist klein.', exMean:'ห้องเล็ก' },
+      { word:'das Fenster', rom:'', mean:'หน้าต่าง', cat:'das', attr:'das', ex:'Das Fenster ist auf.', exMean:'หน้าต่างเปิดอยู่' },
+      { word:'das Mädchen', rom:'', mean:'เด็กหญิง', cat:'das', attr:'das', ex:'Das Mädchen singt.', exMean:'เด็กหญิงร้องเพลง' },
+      { word:'das Bier', rom:'', mean:'เบียร์', cat:'das', attr:'das', ex:'Das Bier ist kalt.', exMean:'เบียร์เย็น' },
+      { word:'das Auge', rom:'', mean:'ตา', cat:'das', attr:'das', ex:'Das Auge ist blau.', exMean:'ตาเป็นสีฟ้า' },
+      { word:'das Ohr', rom:'', mean:'หู', cat:'das', attr:'das', ex:'Das Ohr hört.', exMean:'หูได้ยิน' },
+      { word:'das Fahrrad', rom:'', mean:'จักรยาน', cat:'das', attr:'das', ex:'Das Fahrrad ist neu.', exMean:'จักรยานใหม่' },
+      { word:'das Telefon', rom:'', mean:'โทรศัพท์', cat:'das', attr:'das', ex:'Das Telefon klingelt.', exMean:'โทรศัพท์ดัง' },
+      { word:'das Kleid', rom:'', mean:'ชุดเดรส', cat:'das', attr:'das', ex:'Das Kleid ist schön.', exMean:'ชุดเดรสสวย' },
+      { word:'das Eis', rom:'', mean:'ไอศกรีม', cat:'das', attr:'das', ex:'Das Eis ist kalt.', exMean:'ไอศกรีมเย็น' },
+      { word:'das Licht', rom:'', mean:'แสงไฟ', cat:'das', attr:'das', ex:'Das Licht ist an.', exMean:'แสงไฟเปิดอยู่' },
+      { word:'das Jahr', rom:'', mean:'ปี', cat:'das', attr:'das', ex:'Das Jahr ist lang.', exMean:'ปีนั้นยาว' },
+    ]
+  }
+};
+
+/* ================= TEXTE ================= */
+const T = {
+  de: {
+    daily:'Tages-Mix', dailySub:'Alle Kategorien gemischt · 10 Aufgaben',
+    dailyActive:'● MIX AKTIV',
+    tabs:{ learn:'Lernen', cards:'Karten', hub:'Modi', stats:'Statistik' },
+    hubHead:'Wähle deinen Übungsmodus', hubBack:'← Modi',
+    all:'Alle', mixTask:(i,n)=>`Tages-Mix · Aufgabe ${i}/${n}`,
+    modes:{
+      quiz:{ name:'Quiz', icon:'🧠', desc:'Wort → Bedeutung' },
+      listen:{ name:'Hören', icon:'👂', desc:'Audio → Bedeutung' },
+      sent:{ name:'Hörverst.', icon:'💬', desc:'Satz hören & verstehen' },
+      cloze:{ name:'Lückentext', icon:'🧩', desc:'Fehlendes Wort einsetzen' },
+      attrThai:{ name:'Töne', icon:'🎵', desc:'Tonhöhe erkennen' },
+      attrGerman:{ name:'der/die/das', icon:'🏷️', desc:'Artikel bestimmen' },
+      write:{ name:'Schreiben', icon:'✍️', desc:'Wort tippen (% Zeichen)' }
+    },
+    meaningQ:'Bedeutung wählen', listenQ:'Was hörst du?', sentQ:'Was bedeutet der Satz?',
+    clozeQ:'Wähle das fehlende Wort', attrQThai:'Welcher Ton? (Hörverständnis)',
+    attrQGerman:'Welcher Artikel passt?', writeQ:'Schreibe das Wort',
+    check:'Prüfen', skip:'Überspringen', next:'Nächstes →', nextWord:'Nächstes Wort →',
+    pct:'% korrekt', chars:(c,t)=>`${c} von ${t} Zeichen stimmen`,
+    yourInput:'Deine Eingabe:', right:'Richtig:',
+    flip:'Tippen zum Umdrehen & Vorlesen · Wischen zum Bewerten',
+    swipe:'⬅️ nicht bestanden · ⬆️ schwierig · ➡️ bestanden',
+    srsDue:'SRS fällig', free:'Frei üben',
+    deckDone:'Deck fertig! 🎉', deckDoneN:n=>`${n} Karten durchgesehen.`,
+    caughtUp:'Für jetzt alles wiederholt! 🎉', nextDue:t=>`Nächste Fälligkeit: ${t}`, recheck:'Fällige neu prüfen',
+    reviewed:(r,i)=>`Wdh. ${r} · Intervall ${i} Tg.`, newW:'Neu', dueNow:'fällig',
+    learned:'Wörter gelernt', due:'Jetzt fällig', cardsStat:'Karten', writeStat:'Schreiben',
+    quizStat:'Quiz', listenStat:'Hören', sentStat:'Hörverst.', clozeStat:'Lückentext', attrStat:'Töne',
+    byCat:'Nach Kategorie', details:'Wort-Details', reset:'Statistik zurücksetzen',
+    resetC:'Alle Statistiken und SRS-Daten löschen?',
+    opts:'Optionen', turtle:'🐢 Schildkröte: langsame Aussprache', examples:'Beispielsätze anzeigen',
+    sound:'🔔 Soundeffekte',
+    backup:'Backup', export:'Exportieren (JSON)', import:'Importieren (JSON)', close:'Schließen',
+    roundTitle:'Runde geschafft!', roundTxt:(c,t)=>`${c} von ${t} richtig`,
+    tapContinue:'Tippen zum Weiter',
+    goalTitle:'Tagesziel erreicht!', goalText:'Stark! 100 XP heute geschafft.',
+    levelTitle:'Level up!', levelText:n=>`Du bist jetzt Level ${n}!`,
+    dailyGoal:'Tagesziel',
+    msTitle:'Meilenstein erreicht!', msWords:n=>`${n} Wörter gelernt!`, msStreak:n=>`${n} Tage Streak!`,
+    streak:'Streak', days:'Tage', ex:'Beispiel', srsLabel:'SRS',
+    inMin:m=>`in ${m} Min.`, inHour:h=>`in ${h} Std.`, inDay:d=>`in ${d} Tg.`,
+    toneLabels:{ mid:'mittel', low:'tief', falling:'fallend', high:'hoch', rising:'steigend' },
+    toneWord:'Ton', articleWord:'Artikel', noCats:'Keine Kategorie ausgewählt.',
+    uiSection:'Sprache der Oberfläche', uiDe:'🇩🇪 Deutsch (lernt Thai)', uiTh:'🇹🇭 ไทย (lernt Deutsch)',
+    fontSection:'Schriftgröße', fsSmall:'Klein', fsNormal:'Normal', fsLarge:'Groß', fsXLarge:'Sehr groß',
+    streakToast:n=>`🔥 ${n} ${n===1?'Tag':'Tage'} Streak`,
+    accLabel:p=>p>0?`${p}%`:'Neu'
+  },
+  th: {
+    daily:'ชุดรายวัน', dailySub:'รวมทุกหมวด · 10 ข้อ',
+    dailyActive:'● กำลังเล่น',
+    tabs:{ learn:'เรียน', cards:'บัตรคำ', hub:'โหมด', stats:'สถิติ' },
+    hubHead:'เลือกโหมดฝึก', hubBack:'← โหมด',
+    all:'ทั้งหมด', mixTask:(i,n)=>`ชุดรายวัน · ข้อ ${i}/${n}`,
+    modes:{
+      quiz:{ name:'ควิซ', icon:'🧠', desc:'คำ → ความหมาย' },
+      listen:{ name:'ฟัง', icon:'👂', desc:'เสียง → ความหมาย' },
+      sent:{ name:'ฟังประโยค', icon:'💬', desc:'ฟังประโยคแล้วเข้าใจ' },
+      cloze:{ name:'เติมคำ', icon:'🧩', desc:'เลือกคำที่หายไป' },
+      attrThai:{ name:'วรรณยุกต์', icon:'🎵', desc:'แยกเสียงวรรณยุกต์' },
+      attrGerman:{ name:'der/die/das', icon:'🏷️', desc:'เลือกคำนำหน้านาม' },
+      write:{ name:'เขียน', icon:'✍️', desc:'พิมพ์คำ (% ถูกต้อง)' }
+    },
+    meaningQ:'เลือกความหมาย', listenQ:'ได้ยินอะไร?', sentQ:'ประโยคนี้หมายถึงอะไร?',
+    clozeQ:'เลือกคำที่หายไป', attrQThai:'วรรณยุกต์อะไร?', attrQGerman:'คำนำหน้านามอะไร?',
+    writeQ:'เขียนคำนี้',
+    check:'ตรวจสอบ', skip:'ข้าม', next:'ถัดไป →', nextWord:'คำถัดไป →',
+    pct:'% ถูกต้อง', chars:(c,t)=>`ถูก ${c} จาก ${t} ตัวอักษร`,
+    yourInput:'คำตอบของคุณ:', right:'คำตอบที่ถูก:',
+    flip:'แตะเพื่อพลิก & ฟังเสียง · ปัดเพื่อให้คะแนน',
+    swipe:'⬅️ ยังไม่ผ่าน · ⬆️ ยาก · ➡️ ผ่าน',
+    srsDue:'ทบทวนตามกำหนด', free:'ฝึกอิสระ',
+    deckDone:'จบบัตรแล้ว! 🎉', deckDoneN:n=>`ทบทวนแล้ว ${n} ใบ`,
+    caughtUp:'ทบทวนครบแล้ว! 🎉', nextDue:t=>`ทบทวนครั้งถัดไป: ${t}`, recheck:'ตรวจสอบอีกครั้ง',
+    reviewed:(r,i)=>`ทบทวน ${r} · ช่วง ${i} วัน`, newW:'ใหม่', dueNow:'ถึงกำหนด',
+    learned:'คำที่เรียนแล้ว', due:'ถึงกำหนดวันนี้', cardsStat:'บัตรคำ', writeStat:'เขียน',
+    quizStat:'ควิซ', listenStat:'ฟัง', sentStat:'ฟังประโยค', clozeStat:'เติมคำ', attrStat:'der/die/das',
+    byCat:'ตามหมวด', details:'รายละเอียดคำ', reset:'รีเซ็ตสถิติ',
+    resetC:'ลบสถิติและข้อมูลทบทวนทั้งหมด?',
+    opts:'ตัวเลือก', turtle:'🐢 เต่า: อ่านช้าลง', examples:'แสดงตัวอย่างประโยค',
+    sound:'🔔 เสียงเอฟเฟกต์',
+    backup:'สำรองข้อมูล', export:'ส่งออก (JSON)', import:'นำเข้า (JSON)', close:'ปิด',
+    roundTitle:'จบรอบ!', roundTxt:(c,t)=>`ถูก ${c} จาก ${t}`,
+    tapContinue:'แตะเพื่อไปต่อ',
+    goalTitle:'ถึงเป้าหมายวันนี้แล้ว!', goalText:'เยี่ยม! วันนี้ได้ 100 XP',
+    levelTitle:'เลเวลอัป!', levelText:n=>`ตอนนี้คุณอยู่เลเวล ${n}!`,
+    dailyGoal:'เป้าหมายวันนี้',
+    msTitle:'ความสำเร็จ!', msWords:n=>`เรียนแล้ว ${n} คำ!`, msStreak:n=>`สตรีค ${n} วัน!`,
+    streak:'สตรีค', days:'วัน', ex:'ตัวอย่าง', srsLabel:'ทบทวน',
+    inMin:m=>`อีก ${m} นาที`, inHour:h=>`อีก ${h} ชม.`, inDay:d=>`อีก ${d} วัน`,
+    toneLabels:{ mid:'กลาง', low:'ต่ำ', falling:'โท', high:'ตรี', rising:'จัตวา' },
+    toneWord:'วรรณยุกต์', articleWord:'คำนำหน้านาม', noCats:'ไม่ได้เลือกหมวด',
+    uiSection:'ภาษาอินเทอร์เฟซ', uiDe:'🇩🇪 Deutsch (เรียนไทย)', uiTh:'🇹🇭 ไทย (เรียนเยอรมัน)',
+    fontSection:'ขนาดตัวอักษร', fsSmall:'เล็ก', fsNormal:'ปกติ', fsLarge:'ใหญ่', fsXLarge:'ใหญ่มาก',
+    streakToast:n=>`🔥 สตรีค ${n} วัน`,
+    accLabel:p=>p>0?`${p}%`:'ใหม่'
+  }
+};
+
+/* ================= BEGRÜSSUNGS-PAARE ================= */
+const SLOGAN_PAIRS = [
+  { de:'Willkommen zurück', th:'ยินดี ต้อนรับ กลับ มา' },
+  { de:'Lass uns lernen!', th:'มา เรียน กัน เถอะ!' },
+  { de:'Los geht’s!', th:'ไป กัน เลย!' },
+  { de:'Bereit für eine Runde?', th:'พร้อม สำหรับ อีก รอบ ไหม?' },
+  { de:'Schön, dass du da bist', th:'ดีใจ ที่ คุณ มา' },
+  { de:'Übung macht den Meister', th:'ฝึก บ่อยๆ เก่ง แน่นอน' },
+  { de:'Ein Schritt nach dem anderen', th:'ที ละ ก้าว' },
+  { de:'Dein tägliches Training', th:'การ ฝึก ประจำ วัน ของ คุณ' },
+  { de:'Kleine Schritte, große Wirkung', th:'ก้าว เล็กๆ ผลลัพธ์ ใหญ่' },
+  { de:'Weiter so, du schaffst das!', th:'สู้ๆ คุณ ทำ ได้!' },
+];
+
+/* ================= KONSTANTEN ================= */
+const LS_PREFIX = 'thai-app-';
+const LANG_KEY = LS_PREFIX + 'lang';
+const OPTS_KEY = LS_PREFIX + 'opts';
+const COMBINING = new Set([...'ัิีึืุู็่้๊๋์']);
+const WORD_MS = [1, 5, 10, 20, 35, 50, 75, 100];
+const STREAK_MS = [3, 7, 14, 30];
+const DAILY_GOAL_XP = 100;
+const FS_OPTS = [
+  { key:'small',  scale:0.88, labelKey:'fsSmall' },
+  { key:'normal', scale:1.00, labelKey:'fsNormal' },
+  { key:'large',  scale:1.15, labelKey:'fsLarge' },
+  { key:'xlarge', scale:1.30, labelKey:'fsXLarge' },
+];
+const SUB_MODES = ['quiz','listen','sent','cloze','attr','write'];
+const CONFETTI_COLORS = ['#e05a3a','#f08a4b','#ffd166','#7bc97b','#5aa9e6','#c77dff','#ff6b9d'];
+
+/* ================= STATE ================= */
+let opts = loadOpts();
+const state = {
+  lang: localStorage.getItem(LANG_KEY) || 'thai',
+  mode: 'learn',
+  subMode: null,
+  cats: new Set(),
+  srsMode: true,
+  deck: [], deckIdx: 0, flipped: false, deckNote: null,
+  q: null,
+  mix: null,
+  combo: 0,
+  advanceTimer: null,
+  session: { total:0, correct:0, windowTotal:0, windowCorrect:0 },
+};
+let stats = loadStats(state.lang);
+state.cats = new Set(cats());
+
+/* ================= STORAGE ================= */
+function loadOpts() {
+  try { return Object.assign({ turtle:false, examples:true, fontSize:'normal', sound:true }, JSON.parse(localStorage.getItem(OPTS_KEY) || '{}')); }
+  catch { return { turtle:false, examples:true, fontSize:'normal', sound:true }; }
+}
+function saveOpts() { localStorage.setItem(OPTS_KEY, JSON.stringify(opts)); }
+function statsKey(lang) { return LS_PREFIX + 'stats-' + lang; }
+function defaultStats() {
+  return { cards:{}, quiz:{}, listen:{}, sent:{}, cloze:{}, attr:{}, write:{}, srs:{},
+    streak:{ count:0, lastDate:null }, milestones:[], xp:0, daily:{ date:null, xp:0, goalDone:false } };
+}
+function loadStats(lang) {
+  try {
+    const s = JSON.parse(localStorage.getItem(statsKey(lang)) || '{}');
+    const d = defaultStats();
+    let daily = s.daily && typeof s.daily === 'object' ? s.daily : d.daily;
+    if (!daily.date) daily = { date: daily.date || null, xp: daily.xp || 0, goalDone: !!daily.goalDone };
+    return {
+      cards:s.cards||{}, quiz:s.quiz||{}, listen:s.listen||{}, sent:s.sent||{}, cloze:s.cloze||{},
+      attr:s.attr||{}, write:s.write||{}, srs:s.srs||{},
+      streak: s.streak || d.streak, milestones: s.milestones || [],
+      xp: Number(s.xp) || 0, daily
+    };
+  } catch { return defaultStats(); }
+}
+function saveStats() { localStorage.setItem(statsKey(state.lang), JSON.stringify(stats)); }
+
+/* ================= HELFER ================= */
+const view = document.getElementById('view');
+const scrollArea = document.getElementById('scrollArea');
+const modalRoot = document.getElementById('modalRoot');
+const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escapeRegExp = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function langData() { return LANGS[state.lang]; }
+function ui() { return T[langData().ui]; }
+function vocab() { return langData().vocab; }
+function cats() { return [...new Set(vocab().map(w => w.cat))]; }
+function filtered() { if (!state.cats.size) return []; return vocab().filter(w => state.cats.has(w.cat)); }
+function attrModeKey() { return state.lang === 'thai' ? 'attrThai' : 'attrGerman'; }
+function isExerciseMode(m) { return SUB_MODES.includes(m); }
+
+function applyFontSize() {
+  const f = FS_OPTS.find(x => x.key === opts.fontSize) || FS_OPTS[1];
+  document.documentElement.style.setProperty('--fs', f.scale);
+}
+
+/* ---------- Sound & Haptik ---------- */
+let audioCtx = null;
+function getAudio() {
+  if (!opts.sound) return null;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch { return null; }
+}
+function tone(freq, start, dur, type='sine', vol=0.055) {
+  const ctx = getAudio(); if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime + start;
+    const osc = ctx.createOscillator(); const g = ctx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.03);
+  } catch {}
+}
+function sfxCorrect() { tone(660, 0, .12, 'sine', .055); tone(880, .08, .16, 'sine', .055); }
+function sfxWrong() { tone(180, 0, .18, 'sawtooth', .035); }
+function sfxLevel() { [523,659,784,1047].forEach((f,i)=>tone(f, i*.09, .2, 'triangle', .055)); }
+function sfxGoal() { [784,988,1175].forEach((f,i)=>tone(f, i*.08, .18, 'sine', .055)); }
+function vibrate(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch {} }
+
+/* ---------- Konfetti ---------- */
+function burstConfetti(count=14, cx, cy) {
+  if (!document.body || !document.body.animate) return;
+  const x = (cx == null) ? window.innerWidth/2 : cx;
+  const y = (cy == null) ? window.innerHeight*0.42 : cy;
+  for (let i=0;i<count;i++) {
+    const p = document.createElement('span');
+    p.className = 'confetti-piece';
+    const size = 6 + Math.random()*6;
+    p.style.width = size + 'px';
+    p.style.height = (size*1.4) + 'px';
+    p.style.background = CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)];
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    document.body.appendChild(p);
+    if (!p.animate) { p.remove(); continue; }
+    const angle = Math.random()*Math.PI*2;
+    const dist = 40 + Math.random()*110;
+    const dx = Math.cos(angle)*dist;
+    const dy = Math.sin(angle)*dist - 50;
+    const rot = Math.random()*720 - 360;
+    const dur = 650 + Math.random()*550;
+    try {
+      const anim = p.animate([
+        { transform:'translate(-50%,-50%) translate(0,0) rotate(0deg) scale(1)', opacity:1 },
+        { transform:`translate(-50%,-50%) translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.6)`, opacity:0 }
+      ], { duration: dur, easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards' });
+      anim.onfinish = () => p.remove();
+    } catch { p.remove(); }
+  }
+}
+
+/* ---------- Sprachausgabe ---------- */
+let speakTimer = null;
+let cachedVoices = [];
+function refreshVoices() {
+  if (!('speechSynthesis' in window)) return;
+  try { cachedVoices = speechSynthesis.getVoices() || []; } catch { cachedVoices = []; }
+}
+if ('speechSynthesis' in window) { refreshVoices(); speechSynthesis.onvoiceschanged = refreshVoices; }
+function speak(text, forceSlow = false) {
+  if (!('speechSynthesis' in window) || !text) return;
+  const slow = !!(opts.turtle || forceSlow);
+  const langPrefix = langData().speech.slice(0,2).toLowerCase();
+  const run = () => {
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = langData().speech;
+    u.rate = slow ? 0.4 : 0.95;
+    u.pitch = 1.0;
+    if (!cachedVoices.length) refreshVoices();
+    const v = cachedVoices.find(x => (x.lang || '').toLowerCase().startsWith(langPrefix));
+    if (v) u.voice = v;
+    try { speechSynthesis.speak(u); } catch {}
+  };
+  if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+  try { speechSynthesis.cancel(); } catch {}
+  speakTimer = setTimeout(run, 80);
+}
+
+function highlightWord(sentence, word) {
+  if (!sentence) return '';
+  if (!word) return escapeHtml(sentence);
+  const re = new RegExp('(' + escapeRegExp(word) + ')', 'iu');
+  return sentence.split(re).map((p, i) => (i % 2 === 1 ? `<mark>${escapeHtml(p)}</mark>` : escapeHtml(p))).join('');
+}
+
+function rec(section, key) {
+  if (!stats[section]) stats[section] = {};
+  if (!stats[section][key]) stats[section][key] = {};
+  return stats[section][key];
+}
+function getSrs(key) {
+  if (!stats.srs[key]) stats.srs[key] = { due:0, interval:0, ease:2.5, reps:0, lapses:0, lastRating:null };
+  return stats.srs[key];
+}
+function isDue(key) { return getSrs(key).due <= Date.now(); }
+function dueCount(list) { return list.filter(w => isDue(w.word)).length; }
+function isLearned(key) {
+  const c=stats.cards[key]||{}, q=stats.quiz[key]||{}, l=stats.listen[key]||{}, a=stats.attr[key]||{}, se=stats.sent[key]||{}, cz=stats.cloze[key]||{};
+  return (c.pass||0)>0 || (q.correct||0)>0 || (l.correct||0)>0 || (a.correct||0)>0 || (se.correct||0)>0 || (cz.correct||0)>0;
+}
+function modeAcc(section) {
+  let correct=0, total=0;
+  for (const k in stats[section]) { const r=stats[section][k]; correct += r.correct||0; total += r.total||0; }
+  return { correct, total, pct: total ? Math.round(correct/total*100) : 0 };
+}
+function dateStr(d) { return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
+function todayStr() { return dateStr(new Date()); }
+function yesterdayStr() { return dateStr(new Date(Date.now() - 86400000)); }
+function formatDue(ts) {
+  const U = ui(); const diff = ts - Date.now();
+  if (diff <= 0) return U.dueNow;
+  const min = Math.ceil(diff/60000);
+  if (min < 60) return U.inMin(min);
+  const h = Math.ceil(min/60);
+  if (h < 24) return U.inHour(h);
+  return U.inDay(Math.round(diff/86400000*10)/10);
+}
+function writeTarget(w) { return state.lang === 'german' ? w.word.replace(/^(der|die|das)\s+/i, '') : w.word; }
+function attrOptions() {
+  if (state.lang === 'thai') return [
+    { key:'mid', name:'mittel', mark:'–' },
+    { key:'low', name:'tief', mark:'่' },
+    { key:'falling', name:'fallend', mark:'้' },
+    { key:'high', name:'hoch', mark:'๊' },
+    { key:'rising', name:'steigend', mark:'๋' },
+  ];
+  return [
+    { key:'der', name:'der', mark:'♂' },
+    { key:'die', name:'die', mark:'♀' },
+    { key:'das', name:'das', mark:'⚪' },
+  ];
+}
+
+/* ---------- XP / Level / Tagesziel ---------- */
+function updateLevelPill() {
+  const lv = Math.floor((stats.xp||0)/100) + 1;
+  const pct = (stats.xp||0) % 100;
+  const ln = document.getElementById('levelNum');
+  const bar = document.getElementById('xpBar');
+  if (ln) ln.textContent = lv;
+  if (bar) bar.style.width = pct + '%';
+}
+function floatXp(amount) {
+  if (amount <= 0) return;
+  const el = document.createElement('div');
+  el.className = 'xp-float';
+  el.textContent = `+${amount} XP`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+function addXp(amount) {
+  if (!amount || amount <= 0) return;
+  const U = ui();
+  const today = todayStr();
+  if (!stats.daily || stats.daily.date !== today) {
+    stats.daily = { date: today, xp: 0, goalDone: false };
+  }
+  const prevLevel = Math.floor((stats.xp||0)/100) + 1;
+  stats.xp = (stats.xp||0) + amount;
+  stats.daily.xp = (stats.daily.xp||0) + amount;
+  const newLevel = Math.floor(stats.xp/100) + 1;
+  saveStats();
+  floatXp(amount);
+  updateLevelPill();
+  if (!stats.daily.goalDone && stats.daily.xp >= DAILY_GOAL_XP) {
+    stats.daily.goalDone = true;
+    saveStats();
+    enqueueSimple('🎯', U.goalTitle, U.goalText, '', 2600, () => { burstConfetti(26); sfxGoal(); });
+  }
+  if (newLevel > prevLevel) {
+    enqueueSimple('⭐', U.levelTitle, U.levelText(newLevel), '', 2600, () => { burstConfetti(44); sfxLevel(); });
+  }
+}
+
+/* ================= SLOGAN ================= */
+let sloganIdx = Math.floor(Math.random() * SLOGAN_PAIRS.length);
+let sloganTimer = null;
+let sloganFadeTimer = null;
+function setSloganImmediate() {
+  const pair = SLOGAN_PAIRS[sloganIdx % SLOGAN_PAIRS.length];
+  const uiLang = langData().ui;
+  const main = uiLang === 'de' ? pair.th : pair.de;
+  const sub = uiLang === 'de' ? pair.de : pair.th;
+  const mainEl = document.getElementById('sloganMain');
+  const subEl = document.getElementById('sloganSub');
+  if (mainEl) mainEl.textContent = main;
+  if (subEl) subEl.textContent = sub;
+}
+function rotateSlogan() {
+  const el = document.getElementById('slogan');
+  if (!el) return;
+  el.classList.add('fade');
+  clearTimeout(sloganFadeTimer);
+  sloganFadeTimer = setTimeout(() => {
+    let n = Math.floor(Math.random() * SLOGAN_PAIRS.length);
+    if (n === sloganIdx) n = (n + 1) % SLOGAN_PAIRS.length;
+    sloganIdx = n;
+    setSloganImmediate();
+    el.classList.remove('fade');
+  }, 380);
+}
+function initSlogan() {
+  sloganIdx = Math.floor(Math.random() * SLOGAN_PAIRS.length);
+  setSloganImmediate();
+  if (sloganTimer) clearInterval(sloganTimer);
+  sloganTimer = setInterval(rotateSlogan, 120000);
+}
+
+/* ================= TOAST ================= */
+let toastTimer = null;
+function showToast(text) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+/* ================= MODALS ================= */
+let modalQueue = [];
+let modalActive = false;
+let activeModalTimer = null;
+
+function enqueueModal(fn) { modalQueue.push(fn); if (!modalActive) runModal(); }
+
+function runModal() {
+  if (activeModalTimer) { clearTimeout(activeModalTimer); activeModalTimer = null; }
+  if (!modalQueue.length) { modalActive = false; modalRoot.innerHTML = ''; return; }
+  modalActive = true;
+  const fn = modalQueue.shift();
+  modalRoot.innerHTML = `<div class="overlay"><div class="modal-card" id="mc"></div></div>`;
+  const card = modalRoot.querySelector('#mc');
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    if (activeModalTimer) { clearTimeout(activeModalTimer); activeModalTimer = null; }
+    runModal();
+  };
+  const autoClose = (ms) => {
+    if (closed) return;
+    if (activeModalTimer) clearTimeout(activeModalTimer);
+    activeModalTimer = setTimeout(() => { if (!closed) close(); }, ms);
+  };
+  fn(card, close, autoClose);
+}
+
+function enqueueSimple(emoji, title, text, button, autoCloseMs = 0, effect = null) {
+  enqueueModal((card, close, autoClose) => {
+    card.innerHTML = `<div class="modal-emoji">${emoji}</div>
+      <div class="modal-title">${escapeHtml(title)}</div>
+      <div class="modal-text">${escapeHtml(text||'')}</div>
+      ${button ? `<button class="btn primary" id="mbtn" style="width:100%">${escapeHtml(button)}</button>` : ''}`;
+    card.addEventListener('click', close);
+    if (button) {
+      const btn = card.querySelector('#mbtn');
+      if (btn) btn.addEventListener('click', (e) => { e.stopPropagation(); close(); });
+    }
+    if (effect) { try { effect(); } catch {} }
+    if (autoCloseMs > 0) autoClose(autoCloseMs);
+  });
+}
+
+function enqueueRound(correct, total) {
+  enqueueModal((card, close, autoClose) => {
+    const U = ui();
+    const pct = total ? Math.round(correct / total * 100) : 0;
+    card.classList.add('compact');
+    card.innerHTML = `
+      <div class="modal-emoji small">📊</div>
+      <div class="modal-title">${escapeHtml(U.roundTitle)}</div>
+      <div class="round-score">${correct} / ${total}</div>
+      <div class="round-bar"><i style="width:${pct}%"></i></div>
+      <div class="round-hint">${escapeHtml(U.tapContinue)}</div>`;
+    card.addEventListener('click', close);
+    autoClose(2200);
+    if (correct >= Math.ceil(total * 0.8)) { burstConfetti(18); sfxCorrect(); }
+  });
+}
+
+/* ================= STREAK & MEILENSTEINE ================= */
+function touchStreak() {
+  const st = stats.streak || (stats.streak = { count:0, lastDate:null });
+  const today = todayStr();
+  if (st.lastDate === today) return;
+  st.count = (st.lastDate === yesterdayStr()) ? (st.count||0)+1 : 1;
+  st.lastDate = today;
+  saveStats();
+  showToast(ui().streakToast(st.count));
+}
+function checkMilestones() {
+  const U = ui();
+  const n = vocab().filter(w => isLearned(w.word)).length;
+  for (const m of WORD_MS) {
+    if (m <= vocab().length && n >= m && !stats.milestones.includes('w'+m)) {
+      stats.milestones.push('w'+m); saveStats();
+      enqueueSimple('🏆', U.msTitle, U.msWords(m), '', 2600, () => { burstConfetti(28); sfxGoal(); });
+    }
+  }
+  const s = stats.streak.count || 0;
+  for (const m of STREAK_MS) {
+    if (s >= m && !stats.milestones.includes('s'+m)) {
+      stats.milestones.push('s'+m); saveStats();
+      enqueueSimple('🔥', U.msTitle, U.msStreak(m), '', 2600, () => { burstConfetti(28); sfxGoal(); });
+    }
+  }
+}
+
+/* ================= CHIPS ================= */
+function chipsHtml() {
+  const U = ui();
+  const allCats = cats();
+  const allSelected = state.cats.size === allCats.length && allCats.length > 0;
+  let h = '<div class="chips">';
+  h += `<button class="chip ${allSelected?'active':''}" data-cat="__all">${U.all}</button>`;
+  for (const c of allCats) h += `<button class="chip ${state.cats.has(c)?'active':''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+  return h + '</div>';
+}
+function attachChips() {
+  view.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
+    const c = ch.dataset.cat;
+    const allCats = cats();
+    if (c === '__all') {
+      if (state.cats.size === allCats.length) state.cats.clear();
+      else state.cats = new Set(allCats);
+    } else if (state.cats.has(c)) state.cats.delete(c);
+    else state.cats.add(c);
+    clearAdvanceTimer();
+    state.q = null;
+    if (state.mode === 'cards') buildDeck();
+    render();
+  }));
+}
+
+/* ================= AUTO ADVANCE ================= */
+function clearAdvanceTimer() {
+  if (state.advanceTimer) { clearTimeout(state.advanceTimer); state.advanceTimer = null; }
+}
+function scheduleAutoAdvance() {
+  clearAdvanceTimer();
+  const qRef = state.q;
+  if (!qRef) return;
+  const tick = () => {
+    if (state.q !== qRef || state.mode === 'cards') { state.advanceTimer = null; return; }
+    if (modalActive) { state.advanceTimer = setTimeout(tick, 600); return; }
+    state.advanceTimer = null;
+    advanceQ();
+  };
+  state.advanceTimer = setTimeout(tick, 750);
+}
+
+/* ================= SWIPE ================= */
+function attachSwipe(el, h) {
+  let sx=0, sy=0, dx=0, dy=0, down=false, moved=false;
+  el.addEventListener('pointerdown', e => {
+    down=true; moved=false; sx=e.clientX; sy=e.clientY; dx=0; dy=0;
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    el.style.transition='none';
+  });
+  el.addEventListener('pointermove', e => {
+    if (!down) return;
+    dx = e.clientX - sx; dy = e.clientY - sy;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+    el.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx/25}deg)`;
+    if (h.onMove) h.onMove(dx, dy);
+  });
+  const end = () => {
+    if (!down) return;
+    down = false; el.style.transition = 'transform .2s';
+    const TH = 70, ax = Math.abs(dx), ay = Math.abs(dy);
+    if (ax > ay && dx > TH) h.onRight && h.onRight();
+    else if (ax > ay && dx < -TH) h.onLeft && h.onLeft();
+    else if (ay > ax && dy < -TH) h.onUp && h.onUp();
+    else { el.style.transform=''; if (h.onMove) h.onMove(0,0); if (!moved) h.onTap && h.onTap(); }
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
+
+/* ================= LERNEN ================= */
+function renderLearn() {
+  const U = ui();
+  const list = filtered();
+  const rows = list.map(w => {
+    const s = getSrs(w.word);
+    const due = s.due <= Date.now();
+    const dueTxt = s.reps === 0 ? U.newW : (due ? U.dueNow : formatDue(s.due));
+    const attrTxt = state.lang === 'thai'
+      ? `${U.toneWord}: ${U.toneLabels[w.attr]}`
+      : `${U.articleWord}: ${w.attr}`;
+    return `
+    <div class="row ${isLearned(w.word)?'done':''}">
+      <div class="th">${escapeHtml(w.word)}</div>
+      <div class="meta">
+        ${w.rom ? `<span class="rom">${escapeHtml(w.rom)}</span> · ` : ''}<span class="de">${escapeHtml(w.mean)}</span>
+        <div class="tone-tag">${attrTxt}</div>
+        <div class="due-tag ${due?'':'later'}">${U.srsLabel}: ${dueTxt}</div>
+        ${opts.examples && w.ex ? `<div class="ex-line">${escapeHtml(w.ex)}<br><span class="ex-mean">${escapeHtml(w.exMean)}</span></div>` : ''}
+      </div>
+      <button class="speak" data-say="${escapeHtml(w.word)}">🔊</button>
+    </div>`;
+  }).join('');
+  view.innerHTML = chipsHtml() + (list.length ? `<div class="list">${rows}</div>` : `<p class="empty">${U.noCats}</p>`);
+  attachChips();
+  view.querySelectorAll('.speak').forEach(b => b.addEventListener('click', () => speak(b.dataset.say)));
+}
+
+/* ================= KARTEN + SRS ================= */
+function buildDeck() {
+  const pool = filtered();
+  const duePool = state.srsMode ? pool.filter(w => isDue(w.word)) : pool;
+  state.deck = shuffle(duePool);
+  state.deckIdx = 0; state.flipped = false;
+  state.deckNote = (state.srsMode && pool.length && duePool.length === 0) ? 'no-due' : null;
+}
+function bindSrsBtns() {
+  const on = view.querySelector('#srsOn');
+  const off = view.querySelector('#srsOff');
+  if (on) on.addEventListener('click', () => { state.srsMode = true; state.deckNote = null; buildDeck(); render(); });
+  if (off) off.addEventListener('click', () => { state.srsMode = false; state.deckNote = null; buildDeck(); render(); });
+}
+function rateCard(rating) {
+  const w = state.deck[state.deckIdx];
+  if (!w) return;
+  const r = rec('cards', w.word);
+  r[rating] = (r[rating]||0) + 1;
+  const s = getSrs(w.word);
+  const now = Date.now();
+  if (rating === 'fail') {
+    s.lapses++; s.reps = 0; s.interval = 0;
+    s.ease = Math.max(1.3, s.ease - 0.2);
+    s.due = now + 10*60*1000; s.lastRating = 'fail';
+  } else if (rating === 'hard') {
+    s.reps++;
+    s.interval = s.interval > 0 ? Math.max(1, Math.round(s.interval*1.2*10)/10) : 1;
+    s.ease = Math.max(1.3, s.ease - 0.15);
+    s.due = now + s.interval*86400000; s.lastRating = 'hard';
+  } else {
+    s.reps++;
+    if (s.interval <= 0) s.interval = 1;
+    else if (s.interval === 1) s.interval = 3;
+    else s.interval = Math.round(s.interval * s.ease * 10) / 10;
+    s.ease = Math.min(3.0, s.ease + 0.05);
+    s.due = now + s.interval*86400000; s.lastRating = 'pass';
+  }
+  saveStats();
+  if (rating === 'pass') { addXp(8); sfxCorrect(); vibrate(10); burstConfetti(8); }
+  else if (rating === 'hard') { addXp(4); }
+  else { sfxWrong(); vibrate([15,30,15]); }
+  touchStreak();
+  checkMilestones();
+  state.deckIdx++; state.flipped = false;
+  render();
+}
+function renderCards() {
+  const U = ui();
+  const pool = filtered();
+  if (!pool.length) { view.innerHTML = chipsHtml() + `<p class="empty">${U.noCats}</p>`; attachChips(); return; }
+  if (!state.deck.length && !state.deckNote) buildDeck();
+
+  const srsBtns = `
+    <div class="srs-toggle">
+      <button class="btn ${state.srsMode?'active':''}" id="srsOn">${U.srsDue} (${dueCount(pool)})</button>
+      <button class="btn ${!state.srsMode?'active':''}" id="srsOff">${U.free}</button>
+    </div>`;
+
+  if (state.srsMode && state.deckNote === 'no-due') {
+    const nextDue = Math.min(...pool.map(w => getSrs(w.word).due));
+    view.innerHTML = chipsHtml() + srsBtns + `
+      <div class="done">
+        <div class="big" style="font-size:1.4rem">${U.caughtUp}</div>
+        <div class="hint">${U.nextDue(formatDue(nextDue))}</div>
+        <div class="controls">
+          <button class="btn" id="recheck">${U.recheck}</button>
+          <button class="btn primary" id="freePractice">${U.free}</button>
+        </div>
+      </div>`;
+    attachChips(); bindSrsBtns();
+    view.querySelector('#recheck').addEventListener('click', () => { state.deckNote = null; buildDeck(); render(); });
+    view.querySelector('#freePractice').addEventListener('click', () => { state.srsMode = false; state.deckNote = null; buildDeck(); render(); });
+    return;
+  }
+
+  if (state.deckIdx >= state.deck.length) {
+    const dueLeft = state.srsMode ? dueCount(pool) : 0;
+    view.innerHTML = chipsHtml() + srsBtns + `
+      <div class="done">
+        <div class="big" style="font-size:1.4rem">${U.deckDone}</div>
+        <div class="hint">${U.deckDoneN(state.deck.length)}</div>
+        ${dueLeft ? `<div class="hint">${dueLeft} × ${U.dueNow}</div>` : ''}
+        <div class="controls">
+          ${dueLeft ? `<button class="btn primary" id="again">${U.recheck}</button>` : ''}
+          <button class="btn" id="freePractice">${U.free}</button>
+        </div>
+      </div>`;
+    attachChips(); bindSrsBtns();
+    const again = view.querySelector('#again');
+    if (again) again.addEventListener('click', () => { buildDeck(); render(); });
+    view.querySelector('#freePractice').addEventListener('click', () => { state.srsMode = false; buildDeck(); render(); });
+    return;
+  }
+
+  const w = state.deck[state.deckIdx];
+  const c = stats.cards[w.word] || {};
+  const s = getSrs(w.word);
+  const srsLabel = s.reps === 0 ? U.newW : U.reviewed(s.reps, s.interval);
+  const attrTxt = state.lang === 'thai'
+    ? `${U.toneWord}: ${U.toneLabels[w.attr]}`
+    : `${U.articleWord}: ${w.attr}`;
+
+  const back = `
+    <div class="card-back">
+      ${w.rom ? `<div class="rom">${escapeHtml(w.rom)}</div>` : ''}
+      <div class="de">${escapeHtml(w.mean)}</div>
+      <div class="tone-tag">${attrTxt}</div>
+      ${opts.examples && w.ex ? `<div class="ex-line">${escapeHtml(w.ex)}<br><span class="ex-mean">${escapeHtml(w.exMean)}</span></div>` : ''}
+    </div>`;
+  const front = `<div class="th big">${escapeHtml(w.word)}</div><div class="hint">${U.flip}</div>`;
+
+  view.innerHTML = chipsHtml() + srsBtns + `
+    <div class="card-wrap">
+      <div class="card" id="card">${state.flipped ? back : front}</div>
+      <div class="swipe-hint">${U.swipe}</div>
+      <div class="controls">
+        <button class="speak" id="say" title="Vorlesen">🔊</button>
+        <button class="speak mini" id="saySlow" title="Langsam vorlesen">🐢</button>
+      </div>
+      <div class="counter">${state.deckIdx+1} / ${state.deck.length} · ✅${c.pass||0} ⬆️${c.hard||0} ❌${c.fail||0}</div>
+      <div class="srs-meta">${srsLabel}</div>
+    </div>`;
+  attachChips(); bindSrsBtns();
+
+  const card = view.querySelector('#card');
+  attachSwipe(card, {
+    onTap: () => { state.flipped = !state.flipped; speak(w.word); render(); },
+    onLeft: () => rateCard('fail'),
+    onRight: () => rateCard('pass'),
+    onUp: () => rateCard('hard'),
+    onMove: (dx, dy) => {
+      if (dx > 45) card.style.background = 'linear-gradient(135deg,#e9ffe9,#c9f2c9)';
+      else if (dx < -45) card.style.background = 'linear-gradient(135deg,#ffe9e9,#ffcaca)';
+      else if (dy < -45 && Math.abs(dy) > Math.abs(dx)) card.style.background = 'linear-gradient(135deg,#fff8dc,#ffecb3)';
+      else card.style.background = '';
+    }
+  });
+  view.querySelector('#say').addEventListener('click', e => { e.stopPropagation(); speak(w.word); });
+  view.querySelector('#saySlow').addEventListener('click', e => { e.stopPropagation(); speak(w.word, true); });
+}
+
+/* ================= MODI HUB ================= */
+function renderHub() {
+  const U = ui();
+  const modes = ['quiz','listen','sent','cloze','attr','write'];
+  const cards = modes.map(m => {
+    const metaKey = m === 'attr' ? attrModeKey() : m;
+    const meta = U.modes[metaKey];
+    const sec = m === 'attr' ? 'attr' : m;
+    const acc = modeAcc(sec);
+    const badge = acc.total ? U.accLabel(acc.pct) : U.accLabel(0);
+    return `<button class="hub-card" data-sub="${m}">
+      <div class="hub-icon">${meta.icon}</div>
+      <div class="hub-title">${escapeHtml(meta.name)}</div>
+      <div class="hub-desc">${escapeHtml(meta.desc)}</div>
+      <div class="hub-acc">${escapeHtml(badge)}${acc.total ? ` · ${acc.correct}/${acc.total}` : ''}</div>
+    </button>`;
+  }).join('');
+  view.innerHTML = `<div class="hub-head">${escapeHtml(U.hubHead)}</div>
+    <div class="hub-grid">${cards}</div>`;
+  view.querySelectorAll('.hub-card').forEach(b => b.addEventListener('click', () => {
+    state.subMode = b.dataset.sub;
+    state.mode = state.subMode;
+    state.q = null;
+    state.combo = 0;
+    clearAdvanceTimer();
+    scrollArea.scrollTop = 0;
+    render();
+  }));
+}
+
+/* ================= FRAGEN ================= */
+function pickDistractors(word, n = 3) {
+  const others = vocab().filter(x => x.word !== word.word);
+  const same = shuffle(others.filter(x => x.cat === word.cat));
+  const rest = shuffle(others.filter(x => x.cat !== word.cat));
+  return [...same, ...rest].slice(0, n);
+}
+function makeClozeQ(word) {
+  const ex = word.ex || '';
+  const target = word.word;
+  if (!ex || !target) return null;
+  const re = new RegExp(escapeRegExp(target), 'iu');
+  if (!re.test(ex)) return null;
+  const blanked = ex.replace(re, '____');
+  const distract = pickDistractors(word, 3);
+  if (distract.length < 3) return null;
+  const opts = shuffle([word, ...distract]);
+  return { word, type:'cloze', answered:false, picked:null, opts, blanked };
+}
+function makeSentQ(word) {
+  if (!word.ex || !word.exMean) return null;
+  const distract = pickDistractors(word, 3).filter(x => x.exMean);
+  if (distract.length < 3) return null;
+  const opts = shuffle([word, ...distract]);
+  return { word, type:'sent', answered:false, picked:null, opts };
+}
+function makeQ(word, type) {
+  if (type === 'cloze') {
+    const cq = makeClozeQ(word);
+    if (cq) return cq;
+    type = 'quiz';
+  }
+  if (type === 'sent') {
+    const sq = makeSentQ(word);
+    if (sq) return sq;
+    type = 'listen';
+  }
+  const q = { word, type, answered:false, picked:null, opts:null, input:'', result:null };
+  if (type === 'quiz' || type === 'listen') {
+    const others = shuffle(vocab().filter(x => x.word !== word.word)).slice(0,3);
+    q.opts = shuffle([word, ...others]);
+  }
+  return q;
+}
+function ensureQ() {
+  if (state.q) return;
+  if (state.mode === 'mix') {
+    if (!state.mix) return;
+    const item = state.mix.queue[state.mix.idx];
+    if (!item) return;
+    state.q = makeQ(item.word, item.type);
+  } else {
+    const list = filtered();
+    if (!list.length) return;
+    const w = list[Math.floor(Math.random()*list.length)];
+    state.q = makeQ(w, state.mode);
+  }
+  const q = state.q;
+  if (q) {
+    if (q.type === 'listen' || (q.type === 'attr' && state.lang === 'thai')) {
+      const word = q.word.word;
+      setTimeout(() => { if (state.q === q) speak(word); }, 300);
+    } else if (q.type === 'sent') {
+      const sentence = q.word.ex;
+      setTimeout(() => { if (state.q === q) speak(sentence); }, 300);
+    }
+  }
+}
+function advanceQ() {
+  clearAdvanceTimer();
+  if (state.mode === 'mix') {
+    if (!state.mix) { state.mode = 'learn'; state.q = null; return render(); }
+    state.mix.idx++;
+    state.q = null;
+    if (state.mix.idx >= state.mix.queue.length) { state.mode = 'learn'; state.mix = null; }
+    render();
+  } else {
+    state.q = null;
+    render();
+  }
+}
+function optionsHtml(q) {
+  return `<div class="options">${q.opts.map(o => {
+    let cls = 'opt';
+    if (q.answered) { if (o.word === q.word.word) cls += ' correct'; else if (o.word === q.picked) cls += ' wrong'; }
+    return `<button class="${cls}" data-word="${escapeHtml(o.word)}">${escapeHtml(o.mean)}</button>`;
+  }).join('')}</div>`;
+}
+function optionsWordsHtml(q) {
+  return `<div class="options">${q.opts.map(o => {
+    let cls = 'opt';
+    if (q.answered) { if (o.word === q.word.word) cls += ' correct'; else if (o.word === q.picked) cls += ' wrong'; }
+    return `<button class="${cls}" data-word="${escapeHtml(o.word)}">${escapeHtml(o.word)}</button>`;
+  }).join('')}</div>`;
+}
+function optionsMeanHtml(q) {
+  return `<div class="options">${q.opts.map(o => {
+    let cls = 'opt';
+    if (q.answered) { if (o.word === q.word.word) cls += ' correct'; else if (o.word === q.picked) cls += ' wrong'; }
+    return `<button class="${cls}" data-word="${escapeHtml(o.word)}">${escapeHtml(o.exMean)}</button>`;
+  }).join('')}</div>`;
+}
+function buildPalette(target, allWords) {
+  const targetSet = new Set([...target]);
+  const others = new Set();
+  for (const w of allWords) {
+    const t = writeTarget(w);
+    if (t === target) continue;
+    for (const ch of t) if (!targetSet.has(ch)) others.add(ch);
+  }
+  const distract = shuffle([...others]).slice(0, 6);
+  return shuffle([...targetSet, ...distract]);
+}
+function evaluate(input, target) {
+  const inp = (input || '').normalize('NFC').trim();
+  const tgt = (target || '').normalize('NFC');
+  const a = [...inp], b = [...tgt];
+  if (!b.length) return { input: inp, correct:0, total:0, percent:0 };
+  const n = a.length, m = b.length;
+  const dp = Array.from({length:n+1}, () => new Array(m+1).fill(0));
+  for (let i=1;i<=n;i++) for (let j=1;j<=m;j++) {
+    dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] + 1 : Math.max(dp[i-1][j], dp[i][j-1]);
+  }
+  const lcs = dp[n][m];
+  const total = Math.max(n, m);
+  const exact = inp === tgt;
+  const correct = exact ? m : lcs;
+  const percent = exact ? 100 : (total ? Math.round(lcs/total*100) : 0);
+  return { input: inp, correct, total, percent };
+}
+function renderWriteInner(q, w) {
+  const U = ui();
+  const target = writeTarget(w);
+  if (!q.answered) {
+    const pool = filtered().length ? filtered() : vocab();
+    const palette = buildPalette(target, pool);
+    return `
+      <div class="write-q">
+        <div class="q-head">${U.writeQ}</div>
+        <div class="q-word" style="font-size:1.8rem">${escapeHtml(w.mean)}</div>
+        ${w.rom ? `<div class="hint">${escapeHtml(w.rom)}</div>` : ''}
+      </div>
+      <input id="winput" class="winput" lang="${state.lang==='thai'?'th':'de'}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="…">
+      <div class="palette">
+        ${palette.map(ch => `<button class="pch" data-ch="${escapeHtml(ch)}">${COMBINING.has(ch) ? '◌'+ch : escapeHtml(ch)}</button>`).join('')}
+      </div>
+      <div class="controls">
+        <button class="btn" id="wback">⌫</button>
+        <button class="btn" id="wskip">${U.skip}</button>
+        <button class="btn primary" id="wsubmit">${U.check}</button>
+      </div>`;
+  }
+  const res = q.result;
+  return `
+    <div class="write-result">
+      <div class="q-head">${escapeHtml(w.mean)}</div>
+      <div class="res-percent ${res.percent===100?'perfect':''}">${res.percent}${U.pct}</div>
+      <div class="res-detail">${U.chars(res.correct, res.total)}</div>
+      <div class="res-line"><span class="res-label">${U.yourInput}</span>
+        <span class="th">${res.input ? escapeHtml(res.input) : '—'}</span></div>
+      <div class="res-line"><span class="res-label">${U.right}</span>
+        <span class="th">${escapeHtml(target)}</span>${w.rom ? ` <span class="rom">(${escapeHtml(w.rom)})</span>` : ''}</div>
+      <div class="controls">
+        <button class="speak" id="wsay">🔊</button>
+        <button class="speak mini" id="wsaySlow">🐢</button>
+        <button class="btn primary" id="qnext">${U.nextWord}</button>
+      </div>
+    </div>`;
+}
+function renderQuestion() {
+  const U = ui();
+  const isMix = state.mode === 'mix';
+  const inHubSub = isExerciseMode(state.mode);
+  if (isMix && !state.mix) { state.mode = 'learn'; return render(); }
+  ensureQ();
+  if (!state.q) {
+    view.innerHTML = (isMix ? '' : chipsHtml()) + `<p class="empty">${U.noCats}</p>`;
+    if (!isMix) attachChips();
+    return;
+  }
+  const q = state.q, w = q.word;
+  const chips = isMix ? '' : chipsHtml();
+  const modeKey = q.type === 'attr' ? attrModeKey() : q.type;
+  const modeName = U.modes[modeKey] ? U.modes[modeKey].name : '';
+  const head = isMix ? U.mixTask(state.mix.idx+1, state.mix.queue.length) : '';
+  const subBar = inHubSub ? `
+    <div class="sub-bar">
+      <button class="back-hub" id="backHub">${U.hubBack}</button>
+      <span class="sub-pill">${escapeHtml(modeName)}</span>
+    </div>` : '';
+  const mixHead = isMix ? `<div class="mix-head"><span>${escapeHtml(head)}</span><span>${escapeHtml(modeName)}</span></div>` : '';
+  const comboHtml = (state.combo >= 2 && q.type !== 'write')
+    ? `<div class="combo-row"><span class="combo-pill">🔥 ${state.combo}× Combo</span></div>` : '';
+
+  let inner = '';
+
+  if (q.type === 'quiz') {
+    inner = `
+      <div class="q-head">${U.meaningQ}</div>
+      <div class="q-word">${escapeHtml(w.word)}</div>
+      <div class="q-say">
+        <button class="speak" id="qsay">🔊</button>
+        <button class="speak mini" id="qsaySlow">🐢</button>
+      </div>
+      ${optionsHtml(q)}`;
+  } else if (q.type === 'listen') {
+    inner = `
+      <div class="q-head">${U.listenQ}</div>
+      <div class="listen-wrap">
+        <button class="listen-btn" id="qplay">🔊</button>
+        <button class="listen-slow" id="qplaySlow" title="Langsam">🐢</button>
+      </div>
+      ${q.answered ? `<div class="q-word" style="font-size:1.4rem">${escapeHtml(w.word)}${w.rom ? ` <span class="rom">${escapeHtml(w.rom)}</span>` : ''}</div>` : ''}
+      ${optionsHtml(q)}`;
+  } else if (q.type === 'sent') {
+    inner = `
+      <div class="q-head">${U.sentQ}</div>
+      <div class="listen-wrap">
+        <button class="listen-btn" id="qplay">🔊</button>
+        <button class="listen-slow" id="qplaySlow" title="Langsam">🐢</button>
+      </div>
+      ${q.answered ? `<div class="sent-reveal">${highlightWord(w.ex, w.word)}<div class="sent-trans">${escapeHtml(w.exMean)}</div></div>` : ''}
+      ${optionsMeanHtml(q)}`;
+  } else if (q.type === 'cloze') {
+    inner = `
+      <div class="q-head">${U.clozeQ}</div>
+      <div class="cloze-sentence">${escapeHtml(q.blanked)}</div>
+      <div class="cloze-trans">${escapeHtml(w.exMean)}</div>
+      ${q.answered ? `<div class="sent-reveal">${highlightWord(w.ex, w.word)}</div>` : ''}
+      ${optionsWordsHtml(q)}`;
+  } else if (q.type === 'attr') {
+    const list = attrOptions();
+    const optsHtml = list.map(t => {
+      let cls = 'opt tone-opt';
+      if (q.answered) { if (t.key === w.attr) cls += ' correct'; else if (t.key === q.picked) cls += ' wrong'; }
+      return `<button class="${cls}" data-attr="${t.key}">
+        <span class="tone-name">${t.name}</span>${t.mark ? `<span class="tone-mark">${t.mark}</span>` : ''}</button>`;
+    }).join('');
+    const isThai = state.lang === 'thai';
+    if (isThai) {
+      inner = `
+        <div class="q-head">${U.attrQThai}</div>
+        <div class="tone-de">${escapeHtml(w.mean)}</div>
+        <div class="listen-wrap">
+          <button class="listen-btn" id="qplay">🔊</button>
+          <button class="listen-slow" id="qplaySlow" title="Langsam">🐢</button>
+        </div>
+        ${q.answered ? `<div class="q-word" style="font-size:1.6rem">${escapeHtml(w.word)}${w.rom ? ` <span class="rom">${escapeHtml(w.rom)}</span>` : ''}</div>` : ''}
+        <div class="options tone-grid">${optsHtml}</div>`;
+    } else {
+      const noun = w.word.replace(/^(der|die|das)\s+/i, '');
+      inner = `
+        <div class="q-head">${U.attrQGerman}</div>
+        <div class="tone-de">${escapeHtml(noun)}</div>
+        <div style="height:6px"></div>
+        ${q.answered ? `
+          <div class="q-word" style="font-size:1.6rem">${escapeHtml(w.word)}</div>
+          <div class="hint" style="margin-bottom:10px">${escapeHtml(w.mean)}</div>
+          <div class="q-say">
+            <button class="speak" id="qsay">🔊</button>
+            <button class="speak mini" id="qsaySlow">🐢</button>
+          </div>` : ''}
+        <div class="options tone-grid">${optsHtml}</div>`;
+    }
+  } else if (q.type === 'write') {
+    inner = renderWriteInner(q, w);
+  }
+
+  const nextBtn = (q.answered && q.type !== 'write')
+    ? `<button class="btn primary" id="qnext" style="width:100%;margin-top:14px">${U.next}</button>` : '';
+
+  view.innerHTML = subBar + mixHead + comboHtml + chips + inner + nextBtn;
+  if (!isMix) attachChips();
+  const backHub = view.querySelector('#backHub');
+  if (backHub) backHub.addEventListener('click', () => {
+    clearAdvanceTimer();
+    state.combo = 0;
+    state.subMode = null; state.mode = 'hub'; state.q = null; scrollArea.scrollTop = 0; render();
+  });
+  bindQuestion(q, w);
+}
+function bindQuestion(q, w) {
+  const play = view.querySelector('#qplay');
+  if (play) play.addEventListener('click', () => speak(q.type === 'sent' ? w.ex : w.word));
+  const playSlow = view.querySelector('#qplaySlow');
+  if (playSlow) playSlow.addEventListener('click', () => speak(q.type === 'sent' ? w.ex : w.word, true));
+  const say = view.querySelector('#qsay'); if (say) say.addEventListener('click', () => speak(w.word));
+  const saySlow = view.querySelector('#qsaySlow'); if (saySlow) saySlow.addEventListener('click', () => speak(w.word, true));
+  const wsay = view.querySelector('#wsay'); if (wsay) wsay.addEventListener('click', () => speak(w.word));
+  const wsaySlow = view.querySelector('#wsaySlow'); if (wsaySlow) wsaySlow.addEventListener('click', () => speak(w.word, true));
+
+  view.querySelectorAll('.opt[data-word]').forEach(b => b.addEventListener('click', () => {
+    if (q.answered) return;
+    q.answered = true; q.picked = b.dataset.word;
+    afterAnswer(q.picked === w.word, q.type, w);
+    render();
+    if (q.picked === w.word) scheduleAutoAdvance();
+  }));
+  view.querySelectorAll('.tone-opt').forEach(b => b.addEventListener('click', () => {
+    if (q.answered) return;
+    q.answered = true; q.picked = b.dataset.attr;
+    afterAnswer(q.picked === w.attr, 'attr', w);
+    render();
+    if (q.picked === w.attr) scheduleAutoAdvance();
+  }));
+  if (q.type === 'write' && !q.answered) {
+    const input = view.querySelector('#winput');
+    view.querySelectorAll('.pch').forEach(b => b.addEventListener('click', () => { input.value += b.dataset.ch; }));
+    const back = view.querySelector('#wback');
+    if (back) back.addEventListener('click', () => { const a=[...input.value]; a.pop(); input.value=a.join(''); });
+    const skip = view.querySelector('#wskip');
+    if (skip) skip.addEventListener('click', () => submitWrite(q, w, ''));
+    const sub = view.querySelector('#wsubmit');
+    if (sub) sub.addEventListener('click', () => submitWrite(q, w, input.value));
+  }
+  const nx = view.querySelector('#qnext');
+  if (nx) nx.addEventListener('click', advanceQ);
+}
+function submitWrite(q, w, val) {
+  const target = writeTarget(w);
+  const res = evaluate(val, target);
+  q.answered = true; q.input = val; q.result = res;
+  const perfect = res.percent === 100;
+  afterAnswer(perfect, 'write', w, res);
+  render();
+  if (perfect) scheduleAutoAdvance();
+}
+
+/* ================= ANTWORT & RUNDE ================= */
+function afterAnswer(correct, type, word, extra) {
+  const U = ui();
+  const r = rec(type, word.word);
+  r.total = (r.total||0) + 1;
+  if (correct) r.correct = (r.correct||0) + 1;
+  if (type === 'write' && extra) {
+    r.attempts = (r.attempts||0) + 1;
+    r.best = Math.max(r.best||0, extra.percent);
+    r.lastCorrect = extra.correct; r.lastTotal = extra.total;
+    r.correctChars = (r.correctChars||0) + extra.correct;
+    r.totalChars = (r.totalChars||0) + extra.total;
+  }
+  saveStats();
+
+  // Combo & XP
+  if (correct) state.combo = (state.combo||0) + 1;
+  else state.combo = 0;
+  let xp = 0;
+  if (correct) {
+    const bonus = Math.min(Math.max(state.combo - 1, 0), 5) * 2;
+    xp = 10 + bonus;
+  } else if (type === 'write' && extra && extra.percent > 0) {
+    xp = Math.max(1, Math.round(extra.percent / 100 * 6));
+  }
+  if (xp > 0) addXp(xp);
+
+  // Effekte
+  if (correct) {
+    sfxCorrect(); vibrate(10); burstConfetti(10);
+    if (state.combo >= 5 && state.combo % 5 === 0) {
+      setTimeout(() => { burstConfetti(26); sfxLevel(); }, 120);
+    }
+  } else if (!(type === 'write' && extra && extra.percent > 0)) {
+    sfxWrong(); vibrate([15,30,15]);
+  }
+
+  touchStreak();
+  state.session.total++;
+  state.session.windowTotal++;
+  if (correct) { state.session.correct++; state.session.windowCorrect++; }
+  if (state.session.windowTotal >= 10) {
+    const c = state.session.windowCorrect, t = state.session.windowTotal;
+    state.session.windowCorrect = 0; state.session.windowTotal = 0;
+    enqueueRound(c, t);
+  }
+  checkMilestones();
+}
+
+/* ================= DAILY MIX ================= */
+function startDailyMix() {
+  clearAdvanceTimer();
+  state.combo = 0;
+  const pool = filtered().length ? filtered() : vocab();
+  const words = shuffle(pool).slice(0, 10);
+  const types = ['quiz','listen','sent','cloze','attr','write'];
+  const queue = words.map(w => ({ word:w, type: types[Math.floor(Math.random()*types.length)] }));
+  state.mode = 'mix';
+  state.mix = { queue, idx:0 };
+  state.q = null;
+  scrollArea.scrollTop = 0;
+  render();
+}
+
+/* ================= STATISTIK ================= */
+function renderStats() {
+  const U = ui();
+  const V = vocab();
+  const learnedCount = V.filter(w => isLearned(w.word)).length;
+  const quizAcc = modeAcc('quiz'), listenAcc = modeAcc('listen'), attrAcc = modeAcc('attr');
+  const clozeAcc = modeAcc('cloze'), sentAcc = modeAcc('sent');
+  const dueNow = V.filter(w => isDue(w.word)).length;
+  const due24 = V.filter(w => getSrs(w.word).due <= Date.now() + 86400000).length;
+  let pass=0, fail=0, hard=0, cardTotal=0;
+  for (const k in stats.cards) { const r=stats.cards[k]; pass+=r.pass||0; fail+=r.fail||0; hard+=r.hard||0; cardTotal+=(r.pass||0)+(r.fail||0)+(r.hard||0); }
+  let wAttempts=0, wCorrect=0, wTotal=0;
+  for (const k in stats.write) { const r=stats.write[k]; wAttempts+=r.attempts||0; wCorrect+=r.correctChars||0; wTotal+=r.totalChars||0; }
+
+  const xp = stats.xp || 0;
+  const level = Math.floor(xp / 100) + 1;
+  const xpPct = xp % 100;
+  const today = todayStr();
+  const dailyXp = (stats.daily && stats.daily.date === today) ? (stats.daily.xp || 0) : 0;
+  const dailyPct = Math.min(100, Math.round(dailyXp / DAILY_GOAL_XP * 100));
+
+  const perCat = cats().map(cat => {
+    const words = V.filter(w => w.cat === cat);
+    const learned = words.filter(w => isLearned(w.word)).length;
+    return `<div class="stat-cat"><b>${escapeHtml(cat)}</b> — ${learned}/${words.length}</div>`;
+  }).join('');
+
+  const rows = V.map(w => {
+    const c=stats.cards[w.word]||{}, q=stats.quiz[w.word]||{}, l=stats.listen[w.word]||{}, a=stats.attr[w.word]||{};
+    const se=stats.sent[w.word]||{}, cz=stats.cloze[w.word]||{}, wr=stats.write[w.word]||{};
+    const s = getSrs(w.word);
+    const dueTxt = s.due <= Date.now() ? U.dueNow : formatDue(s.due);
+    return `<tr>
+      <td class="th">${escapeHtml(w.word)}</td>
+      <td>${escapeHtml(w.mean)}</td>
+      <td>${c.pass||0}/${c.hard||0}/${c.fail||0}</td>
+      <td>${q.correct||0}/${q.total||0}</td>
+      <td>${l.correct||0}/${l.total||0}</td>
+      <td>${se.correct||0}/${se.total||0}</td>
+      <td>${cz.correct||0}/${cz.total||0}</td>
+      <td>${a.correct||0}/${a.total||0}</td>
+      <td>${wr.best != null ? wr.best+'%' : '–'}</td>
+      <td>${s.reps||0}× · ${dueTxt}</td>
+    </tr>`;
+  }).join('');
+
+  view.innerHTML = `
+    <div class="progress-card">
+      <div class="pc-row"><span>⭐ Level ${level}</span><span>${xp} XP</span></div>
+      <div class="pc-bar"><i style="width:${xpPct}%"></i></div>
+      <div class="pc-row" style="margin-top:10px"><span>🎯 ${escapeHtml(U.dailyGoal)}</span><span>${dailyXp}/${DAILY_GOAL_XP} XP</span></div>
+      <div class="pc-bar goal"><i style="width:${dailyPct}%"></i></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num">${learnedCount}/${V.length}</div><div class="stat-label">${U.learned}</div></div>
+      <div class="stat-box"><div class="stat-num">${dueNow}</div><div class="stat-label">${U.due} (24h: ${due24})</div></div>
+      <div class="stat-box"><div class="stat-num">${quizAcc.pct}%</div><div class="stat-label">${U.quizStat} (${quizAcc.correct}/${quizAcc.total})</div></div>
+      <div class="stat-box"><div class="stat-num">${listenAcc.pct}%</div><div class="stat-label">${U.listenStat} (${listenAcc.correct}/${listenAcc.total})</div></div>
+      <div class="stat-box"><div class="stat-num">${sentAcc.pct}%</div><div class="stat-label">${U.sentStat} (${sentAcc.correct}/${sentAcc.total})</div></div>
+      <div class="stat-box"><div class="stat-num">${clozeAcc.pct}%</div><div class="stat-label">${U.clozeStat} (${clozeAcc.correct}/${clozeAcc.total})</div></div>
+      <div class="stat-box"><div class="stat-num">${attrAcc.pct}%</div><div class="stat-label">${U.attrStat} (${attrAcc.correct}/${attrAcc.total})</div></div>
+      <div class="stat-box"><div class="stat-num">${cardTotal}</div><div class="stat-label">${U.cardsStat} ✅${pass} ⬆️${hard} ❌${fail}</div></div>
+      <div class="stat-box"><div class="stat-num">${wTotal ? Math.round(wCorrect/wTotal*100) : 0}%</div><div class="stat-label">${U.writeStat} (${wAttempts})</div></div>
+      <div class="stat-box"><div class="stat-num">🔥${stats.streak.count||0}</div><div class="stat-label">${U.streak}</div></div>
+    </div>
+    <h3>${U.byCat}</h3>${perCat}
+    <h3>${U.details}</h3>
+    <div class="table-wrap">
+      <table class="stat-table">
+        <thead><tr><th>–</th><th>–</th><th>${U.cardsStat}</th><th>${U.quizStat}</th><th>${U.listenStat}</th><th>${U.sentStat}</th><th>${U.clozeStat}</th><th>${U.attrStat}</th><th>${U.writeStat}</th><th>${U.srsLabel}</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="controls"><button class="btn" id="reset">${U.reset}</button></div>`;
+  view.querySelector('#reset').addEventListener('click', () => {
+    if (confirm(U.resetC)) {
+      stats = defaultStats(); saveStats(); buildDeck(); updateLevelPill(); render();
+    }
+  });
+}
+
+/* ================= OPTIONEN & BACKUP ================= */
+function openOptions() {
+  enqueueModal((card, close) => {
+    const U = ui();
+    const fsBtns = FS_OPTS.map(f =>
+      `<button class="seg-btn ${opts.fontSize===f.key?'active':''}" data-fs="${f.key}">${U[f.labelKey]}</button>`
+    ).join('');
+    const langBtns = `
+      <button class="seg-btn ${state.lang==='thai'?'active':''}" data-setlang="thai">${U.uiDe}</button>
+      <button class="seg-btn ${state.lang==='german'?'active':''}" data-setlang="german">${U.uiTh}</button>`;
+
+    card.innerHTML = `
+      <div class="modal-title" style="margin-bottom:14px">⚙️ ${U.opts}</div>
+
+      <div class="opt-sub">${U.uiSection}</div>
+      <div class="seg-row">${langBtns}</div>
+
+      <div class="opt-sub">${U.fontSection}</div>
+      <div class="seg-row">${fsBtns}</div>
+
+      <div class="opt-sep"></div>
+
+      <label class="opt-row"><input type="checkbox" id="optTurtle" ${opts.turtle?'checked':''}> <span>${U.turtle}</span></label>
+      <label class="opt-row"><input type="checkbox" id="optExamples" ${opts.examples?'checked':''}> <span>${U.examples}</span></label>
+      <label class="opt-row"><input type="checkbox" id="optSound" ${opts.sound?'checked':''}> <span>${U.sound}</span></label>
+
+      <div class="opt-sep"></div>
+      <div class="opt-sub">${U.backup}</div>
+      <button class="btn" id="expBtn" style="width:100%;margin-bottom:8px">${U.export}</button>
+      <button class="btn" id="impBtn" style="width:100%;margin-bottom:8px">${U.import}</button>
+      <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+      <button class="btn primary" id="closeBtn" style="width:100%;margin-top:8px">${U.close}</button>`;
+
+    card.querySelectorAll('[data-setlang]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const lang = b.dataset.setlang;
+      if (lang === state.lang) return;
+      setLearningLang(lang);
+      close();
+      openOptions();
+    }));
+
+    card.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      opts.fontSize = b.dataset.fs; saveOpts(); applyFontSize();
+      card.querySelectorAll('[data-fs]').forEach(x => x.classList.toggle('active', x.dataset.fs === opts.fontSize));
+    }));
+
+    card.querySelector('#optTurtle').addEventListener('change', e => { opts.turtle = e.target.checked; saveOpts(); });
+    card.querySelector('#optExamples').addEventListener('change', e => { opts.examples = e.target.checked; saveOpts(); render(); });
+    card.querySelector('#optSound').addEventListener('change', e => { opts.sound = e.target.checked; saveOpts(); if (opts.sound) sfxCorrect(); });
+    card.querySelector('#expBtn').addEventListener('click', (e) => { e.stopPropagation(); exportBackup(); });
+    const file = card.querySelector('#impFile');
+    card.querySelector('#impBtn').addEventListener('click', (e) => { e.stopPropagation(); file.click(); });
+    file.addEventListener('change', () => {
+      const f = file.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { importBackup(reader.result); close(); }
+        catch (err) { alert('Import failed: ' + err.message); }
+      };
+      reader.readAsText(f);
+    });
+    card.querySelector('#closeBtn').addEventListener('click', (e) => { e.stopPropagation(); close(); });
+  });
+}
+function exportBackup() {
+  const data = {};
+  for (let i=0;i<localStorage.length;i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(LS_PREFIX)) data[k] = localStorage.getItem(k);
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'thai-app-backup.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function importBackup(text) {
+  const data = JSON.parse(text);
+  for (const k in data) if (k.startsWith(LS_PREFIX)) localStorage.setItem(k, data[k]);
+  reloadAll();
+}
+function reloadAll() {
+  clearAdvanceTimer();
+  state.lang = localStorage.getItem(LANG_KEY) || 'thai';
+  opts = loadOpts();
+  applyFontSize();
+  stats = loadStats(state.lang);
+  state.cats = new Set(cats());
+  state.q = null; state.mix = null; state.subMode = null; state.mode = 'learn'; state.combo = 0;
+  buildDeck(); updateLabels(); updateLevelPill(); initSlogan(); scrollArea.scrollTop = 0; render();
+}
+
+/* ================= LABELS / RENDER / INIT ================= */
+function updateLabels() {
+  const U = ui();
+  const LD = langData();
+  const brandTag = document.getElementById('brandTag');
+  const appTitle = document.getElementById('appTitle');
+  if (brandTag) brandTag.textContent = LD.brandTag;
+  if (appTitle) appTitle.textContent = LD.title;
+
+  const dailyTitle = document.getElementById('dailyTitle');
+  const dailySub = document.getElementById('dailySub');
+  const dailyBadge = document.getElementById('dailyBadge');
+  const dailyBtn = document.getElementById('dailyBtn');
+  if (dailyTitle) dailyTitle.textContent = U.daily;
+  if (dailySub) dailySub.textContent = U.dailySub;
+  const mixActive = state.mode === 'mix';
+  if (dailyBtn) dailyBtn.classList.toggle('active', mixActive);
+  if (dailyBadge) {
+    if (mixActive && state.mix) {
+      const idx = Math.min(state.mix.idx + 1, state.mix.queue.length);
+      dailyBadge.textContent = `${U.dailyActive} · ${idx}/${state.mix.queue.length}`;
+    } else {
+      dailyBadge.textContent = '';
+    }
+  }
+
+  document.querySelectorAll('.tab').forEach(t => {
+    const m = t.dataset.mode;
+    let label = U.tabs[m];
+    if (m === 'cards') {
+      const due = dueCount(vocab());
+      if (due > 0) label += ` (${due})`;
+    }
+    t.textContent = label;
+    const active = (m === 'hub') ? (state.mode === 'hub' || isExerciseMode(state.mode)) : (state.mode === m);
+    t.classList.toggle('active', active);
+  });
+  updateLevelPill();
+}
+function render() {
+  updateLabels();
+  switch (state.mode) {
+    case 'learn': return renderLearn();
+    case 'cards': return renderCards();
+    case 'hub': return renderHub();
+    case 'stats': return renderStats();
+    case 'quiz': case 'listen': case 'sent': case 'cloze': case 'attr': case 'write': case 'mix':
+      return renderQuestion();
+  }
+}
+function setMode(m) {
+  clearAdvanceTimer();
+  state.combo = 0;
+  state.mode = m;
+  state.q = null;
+  state.mix = null;
+  if (m === 'hub') state.subMode = null;
+  else if (!isExerciseMode(m)) state.subMode = null;
+  if (m === 'cards') buildDeck();
+  scrollArea.scrollTop = 0;
+  render();
+}
+function setLearningLang(lang) {
+  if (lang === state.lang) return;
+  clearAdvanceTimer();
+  state.combo = 0;
+  state.lang = lang;
+  localStorage.setItem(LANG_KEY, lang);
+  stats = loadStats(lang);
+  state.cats = new Set(cats());
+  state.q = null; state.mix = null; state.subMode = null; state.mode = 'learn';
+  buildDeck(); updateLabels(); updateLevelPill(); initSlogan(); scrollArea.scrollTop = 0; render();
+}
+
+/* Events */
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  const m = t.dataset.mode;
+  if (m === 'hub' && isExerciseMode(state.mode)) {
+    clearAdvanceTimer();
+    state.combo = 0;
+    state.subMode = null; state.mode = 'hub'; state.q = null; scrollArea.scrollTop = 0; render();
+  } else {
+    setMode(m);
+  }
+}));
+document.getElementById('optsBtn').addEventListener('click', openOptions);
+document.getElementById('dailyBtn').addEventListener('click', startDailyMix);
+
+/* Init */
+applyFontSize();
+buildDeck();
+updateLevelPill();
+initSlogan();
+updateLabels();
+render();
+</script>
+</body>
+</html>
