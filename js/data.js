@@ -170,7 +170,7 @@ export const LANGS = {
     ]
   }
 };
-const T = {
+export const T = {
   de: {
     daily:'Tages-Mix', dailySub:'Alle Kategorien gemischt · 10 Aufgaben',
     dailyActive:'● MIX AKTIV',
@@ -272,7 +272,7 @@ const T = {
 };
 
 /* ================= BEGRÜSSUNGS-PAARE ================= */
-const SLOGAN_PAIRS = [
+export const SLOGAN_PAIRS = [
   { de:'Willkommen zurück', th:'ยินดี ต้อนรับ กลับ มา' },
   { de:'Lass uns lernen!', th:'มา เรียน กัน เถอะ!' },
   { de:'Los geht’s!', th:'ไป กัน เลย!' },
