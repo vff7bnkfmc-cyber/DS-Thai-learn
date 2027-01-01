@@ -193,7 +193,7 @@ export function renderCards() {
   view.innerHTML = chipsHtml() + srsBtns + `
     <div class="card-wrap">
       <div class="card" id="card">${state.flipped ? back : front}</div>
-      <div class="swipe-hint">${U.swipe}</div>
+     ${opts.swipeHint ? `<div class="swipe-hint">${U.swipe}</div>` : ''}
       <div class="controls">
         <button class="speak" id="say" title="Vorlesen">🔊</button>
         <button class="speak mini" id="saySlow" title="Langsam vorlesen">🐢</button>
