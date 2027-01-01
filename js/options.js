@@ -1,6 +1,7 @@
 import { FS_OPTS, LS_PREFIX } from './data.js';
+import { OPTION_DEFS } from './option-defs.js';
 import {
-  state, opts, saveOpts, applyFontSize, ui
+  state, opts, saveOpts, applyFontSize, ui, langData
 } from './state.js';
 import { enqueueModal, sfxCorrect } from './ui.js';
 import { setLearningLang, render, reloadAll } from './main.js';
@@ -15,6 +16,9 @@ export function openOptions() {
     const langBtns = `
       <button class="seg-btn ${state.lang==='thai'?'active':''}" data-setlang="thai">${U.uiDe}</button>
       <button class="seg-btn ${state.lang==='german'?'active':''}" data-setlang="german">${U.uiTh}</button>`;
+    const checkRows = OPTION_DEFS.map(o =>
+      `<label class="opt-row"><input type="checkbox" id="opt_${o.key}" ${opts[o.key]?'checked':''}> <span>${o.label[langData().ui]}</span></label>`
+    ).join('');
 
     card.innerHTML = `
       <div class="modal-title" style="margin-bottom:14px">⚙️ ${U.opts}</div>
@@ -27,10 +31,7 @@ export function openOptions() {
 
       <div class="opt-sep"></div>
 
-      <label class="opt-row"><input type="checkbox" id="optTurtle" ${opts.turtle?'checked':''}> <span>${U.turtle}</span></label>
-      <label class="opt-row"><input type="checkbox" id="optExamples" ${opts.examples?'checked':''}> <span>${U.examples}</span></label>
-      <label class="opt-row"><input type="checkbox" id="optSound" ${opts.sound?'checked':''}> <span>${U.sound}</span></label>
-      <label class="opt-row"><input type="checkbox" id="optSwipe" ${opts.swipeHint?'checked':''}> <span>${U.swipeHint}</span></label>
+      ${checkRows}
 
       <div class="opt-sep"></div>
       <div class="opt-sub">${U.backup}</div>
@@ -54,10 +55,13 @@ export function openOptions() {
       card.querySelectorAll('[data-fs]').forEach(x => x.classList.toggle('active', x.dataset.fs === opts.fontSize));
     }));
 
-    card.querySelector('#optTurtle').addEventListener('change', e => { opts.turtle = e.target.checked; saveOpts(); });
-    card.querySelector('#optExamples').addEventListener('change', e => { opts.examples = e.target.checked; saveOpts(); render(); });
-    card.querySelector('#optSound').addEventListener('change', e => { opts.sound = e.target.checked; saveOpts(); if (opts.sound) sfxCorrect(); });
-    card.querySelector('#optSwipe').addEventListener('change', e => { opts.swipeHint = e.target.checked; saveOpts(); render(); });
+    card.querySelectorAll('input[id^="opt_"]').forEach(inp => inp.addEventListener('change', () => {
+      const key = inp.id.slice(4);
+      opts[key] = inp.checked;
+      saveOpts();
+      if (key === 'sound' && opts.sound) sfxCorrect();
+      render();
+    }));
 
     card.querySelector('#expBtn').addEventListener('click', (e) => { e.stopPropagation(); exportBackup(); });
     const file = card.querySelector('#impFile');
