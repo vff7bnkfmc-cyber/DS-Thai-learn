@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Lui Thai · Lernapp</title>
+<script>
+  try {
+    var o = JSON.parse(localStorage.getItem('thai-app-opts') || '{}');
+    if (o.theme) document.documentElement.dataset.theme = o.theme;
+  } catch (e) {}
+</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
