@@ -1,4 +1,5 @@
 import { SLOGAN_PAIRS, CONFETTI_COLORS } from './data.js';
+import { elephantSvg } from './pet.js';
 import { opts, state, stats, ui, langData, cats, escapeHtml, escapeRegExp } from './state.js';
 import { clearAdvanceTimer, buildDeck } from './learn.js';
 import { render } from './main.js';
