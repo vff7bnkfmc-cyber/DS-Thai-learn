@@ -272,6 +272,37 @@ h3 { font-size:.98rem; margin:16px 0 8px; color:#8a4b32; }
 .seg-btn { flex:1 1 auto; border:none; background:#fff7f2; border:1px solid #ffd9c6; color:#8a4b32; padding:8px 10px; border-radius:10px; font-weight:600; font-size:.8rem; cursor:pointer; }
 .seg-btn.active { background:#e05a3a; color:#fff; border-color:#e05a3a; }
 
+/* NEU: Tagesziel-Slider in Optionen */
+.opt-slider {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  background: #ffe6d9;
+  border-radius: 999px;
+  outline: none;
+  margin: 10px 0 14px;
+  touch-action: manipulation;
+}
+.opt-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  background: #e05a3a;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(224,90,58,.4);
+}
+.opt-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  background: #e05a3a;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
 .toast {
   position: fixed; left: 50%; top: calc(18px + env(safe-area-inset-top, 0px));
   transform: translate(-50%, -24px); opacity: 0; pointer-events: none;
