@@ -1,7 +1,7 @@
 import { FS_OPTS, LS_PREFIX } from './data.js';
-import { OPTION_DEFS } from './option-defs.js';
+import { OPTION_DEFS, DAILY_GOAL_RANGE } from './option-defs.js';
 import {
-  state, opts, saveOpts, applyFontSize, ui, langData
+  state, opts, stats, saveOpts, saveStats, applyFontSize, ui, langData, todayStr
 } from './state.js';
 import { enqueueModal, sfxCorrect } from './ui.js';
 import { setLearningLang, render, reloadAll } from './main.js';
@@ -29,6 +29,14 @@ export function openOptions() {
       <div class="opt-sub">${U.fontSection}</div>
       <div class="seg-row">${fsBtns}</div>
 
+      <div class="opt-sub" style="display:flex;justify-content:space-between;align-items:center">
+        <span>${U.dailyGoal}</span>
+        <span id="goalVal" style="font-weight:800;color:#e05a3a">${opts.dailyGoal} XP</span>
+      </div>
+      <input type="range" id="optDailyGoal" class="opt-slider"
+        min="${DAILY_GOAL_RANGE.min}" max="${DAILY_GOAL_RANGE.max}" step="${DAILY_GOAL_RANGE.step}"
+        value="${opts.dailyGoal}">
+
       <div class="opt-sep"></div>
 
       ${checkRows}
@@ -54,6 +62,21 @@ export function openOptions() {
       opts.fontSize = b.dataset.fs; saveOpts(); applyFontSize();
       card.querySelectorAll('[data-fs]').forEach(x => x.classList.toggle('active', x.dataset.fs === opts.fontSize));
     }));
+
+    const goalSlider = card.querySelector('#optDailyGoal');
+    const goalVal = card.querySelector('#goalVal');
+    goalSlider.addEventListener('input', e => {
+      goalVal.textContent = e.target.value + ' XP';
+    });
+    goalSlider.addEventListener('change', e => {
+      opts.dailyGoal = Number(e.target.value);
+      saveOpts();
+      if (stats.daily && stats.daily.date === todayStr()) {
+        stats.daily.goalDone = stats.daily.xp >= opts.dailyGoal;
+        saveStats();
+      }
+      render();
+    });
 
     card.querySelectorAll('input[id^="opt_"]').forEach(inp => inp.addEventListener('change', () => {
       const key = inp.id.slice(4);
