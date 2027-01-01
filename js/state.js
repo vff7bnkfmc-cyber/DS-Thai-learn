@@ -88,6 +88,9 @@ export function applyFontSize() {
   const f = FS_OPTS.find(x => x.key === opts.fontSize) || FS_OPTS[1];
   document.documentElement.style.setProperty('--fs', f.scale);
 }
+export function applyTheme() {
+  document.documentElement.dataset.theme = opts.theme || 'orange';
+}
 
 export function dateStr(d) { return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
 export function todayStr() { return dateStr(new Date()); }
