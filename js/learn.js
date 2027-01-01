@@ -54,28 +54,46 @@ function scheduleAutoAdvance() {
 /* ================= LERNEN ================= */
 export function renderLearn() {
   const U = ui();
-  const list = filtered();
-  const rows = list.map(w => {
-    const s = getSrs(w.word);
-    const due = s.due <= Date.now();
-    const dueTxt = s.reps === 0 ? U.newW : (due ? U.dueNow : formatDue(s.due));
-    const attrTxt = state.lang === 'thai'
-      ? `${U.toneWord}: ${U.toneLabels[w.attr]}`
-      : `${U.articleWord}: ${w.attr}`;
-    return `
-    <div class="row ${isLearned(w.word)?'done':''}">
-      <div class="th">${escapeHtml(w.word)}</div>
-      <div class="meta">
-        ${w.rom ? `<span class="rom">${escapeHtml(w.rom)}</span> · ` : ''}<span class="de">${escapeHtml(w.mean)}</span>
-        <div class="tone-tag">${attrTxt}</div>
-        <div class="due-tag ${due?'':'later'}">${U.srsLabel}: ${dueTxt}</div>
-        ${opts.examples && w.ex ? `<div class="ex-line">${escapeHtml(w.ex)}<br><span class="ex-mean">${escapeHtml(w.exMean)}</span></div>` : ''}
-      </div>
-      <button class="speak" data-say="${escapeHtml(w.word)}">🔊</button>
-    </div>`;
+  const all = vocab();
+  const order = [];
+  const groups = new Map();
+  for (const w of all) {
+    if (!groups.has(w.cat)) { groups.set(w.cat, []); order.push(w.cat); }
+    groups.get(w.cat).push(w);
+  }
+
+  const sections = order.map(cat => {
+    const list = groups.get(cat);
+    const learnedCount = list.filter(w => isLearned(w.word)).length;
+    const rows = list.map(w => {
+      const s = getSrs(w.word);
+      const due = s.due <= Date.now();
+      const dueTxt = s.reps === 0 ? U.newW : (due ? U.dueNow : formatDue(s.due));
+      const attrTxt = state.lang === 'thai'
+        ? `${U.toneWord}: ${U.toneLabels[w.attr]}`
+        : (w.attr ? `${U.articleWord}: ${w.attr}` : '');
+      return `
+      <div class="row ${isLearned(w.word)?'done':''}">
+        <div class="th">${escapeHtml(w.word)}</div>
+        <div class="meta">
+          ${w.rom ? `<span class="rom">${escapeHtml(w.rom)}</span> · ` : ''}<span class="de">${escapeHtml(w.mean)}</span>
+          ${attrTxt ? `<div class="tone-tag">${attrTxt}</div>` : ''}
+          <div class="due-tag ${due?'':'later'}">${U.srsLabel}: ${dueTxt}</div>
+          ${opts.examples && w.ex ? `<div class="ex-line">${escapeHtml(w.ex)}<br><span class="ex-mean">${escapeHtml(w.exMean)}</span></div>` : ''}
+        </div>
+        <button class="speak" data-say="${escapeHtml(w.word)}">🔊</button>
+      </div>`;
+    }).join('');
+    return `<details class="cat-acc">
+      <summary>
+        <span class="acc-title">${escapeHtml(cat)}</span>
+        <span class="acc-count">${learnedCount}/${list.length}</span>
+      </summary>
+      <div class="list">${rows}</div>
+    </details>`;
   }).join('');
-  view.innerHTML = chipsHtml() + (list.length ? `<div class="list">${rows}</div>` : `<p class="empty">${U.noCats}</p>`);
-  attachChips();
+
+  view.innerHTML = `<div class="learn-acc">${sections || `<p class="empty">${U.noCats}</p>`}</div>`;
   view.querySelectorAll('.speak').forEach(b => b.addEventListener('click', () => speak(b.dataset.say)));
 }
 
@@ -179,13 +197,13 @@ export function renderCards() {
   const srsLabel = s.reps === 0 ? U.newW : U.reviewed(s.reps, s.interval);
   const attrTxt = state.lang === 'thai'
     ? `${U.toneWord}: ${U.toneLabels[w.attr]}`
-    : `${U.articleWord}: ${w.attr}`;
+    : (w.attr ? `${U.articleWord}: ${w.attr}` : '');
 
   const back = `
     <div class="card-back">
       ${w.rom ? `<div class="rom">${escapeHtml(w.rom)}</div>` : ''}
       <div class="de">${escapeHtml(w.mean)}</div>
-      <div class="tone-tag">${attrTxt}</div>
+      ${attrTxt ? `<div class="tone-tag">${attrTxt}</div>` : ''}
       ${opts.examples && w.ex ? `<div class="ex-line">${escapeHtml(w.ex)}<br><span class="ex-mean">${escapeHtml(w.exMean)}</span></div>` : ''}
     </div>`;
   const front = `<div class="th big">${escapeHtml(w.word)}</div><div class="hint">${U.flip}</div>`;
@@ -193,7 +211,7 @@ export function renderCards() {
   view.innerHTML = chipsHtml() + srsBtns + `
     <div class="card-wrap">
       <div class="card" id="card">${state.flipped ? back : front}</div>
-     ${opts.swipeHint ? `<div class="swipe-hint">${U.swipe}</div>` : ''}
+      ${opts.swipeHint ? `<div class="swipe-hint">${U.swipe}</div>` : ''}
       <div class="controls">
         <button class="speak" id="say" title="Vorlesen">🔊</button>
         <button class="speak mini" id="saySlow" title="Langsam vorlesen">🐢</button>
@@ -219,6 +237,7 @@ export function renderCards() {
   view.querySelector('#say').addEventListener('click', e => { e.stopPropagation(); speak(w.word); });
   view.querySelector('#saySlow').addEventListener('click', e => { e.stopPropagation(); speak(w.word, true); });
 }
+
 /* ================= MODI HUB ================= */
 export function renderHub() {
   const U = ui();
@@ -276,6 +295,9 @@ function makeSentQ(word) {
   return { word, type:'sent', answered:false, picked:null, opts };
 }
 function makeQ(word, type) {
+  if (type === 'attr' && state.lang === 'german' && !['der','die','das'].includes(word.attr)) {
+    type = 'quiz';
+  }
   if (type === 'cloze') {
     const cq = makeClozeQ(word);
     if (cq) return cq;
@@ -301,8 +323,12 @@ function ensureQ() {
     if (!item) return;
     state.q = makeQ(item.word, item.type);
   } else {
-    const list = filtered();
+    let list = filtered();
     if (!list.length) return;
+    if (state.mode === 'attr' && state.lang === 'german') {
+      list = list.filter(w => ['der','die','das'].includes(w.attr));
+      if (!list.length) return;
+    }
     const w = list[Math.floor(Math.random()*list.length)];
     state.q = makeQ(w, state.mode);
   }
@@ -630,7 +656,13 @@ export function startDailyMix() {
   const pool = filtered().length ? filtered() : vocab();
   const words = shuffle(pool).slice(0, 10);
   const types = ['quiz','listen','sent','cloze','attr','write'];
-  const queue = words.map(w => ({ word:w, type: types[Math.floor(Math.random()*types.length)] }));
+  const queue = words.map(w => {
+    let type = types[Math.floor(Math.random()*types.length)];
+    if (type === 'attr' && state.lang === 'german' && !['der','die','das'].includes(w.attr)) {
+      type = 'quiz';
+    }
+    return { word:w, type };
+  });
   state.mode = 'mix';
   state.mix = { queue, idx:0 };
   state.q = null;
