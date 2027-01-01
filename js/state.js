@@ -25,11 +25,11 @@ state.cats = new Set(cats());
 export function loadOpts() {
   try {
     return Object.assign(
-      { turtle:false, examples:true, fontSize:'normal', sound:true },
+      { turtle:false, examples:true, fontSize:'normal', sound:true, swipeHint:true },
       JSON.parse(localStorage.getItem(OPTS_KEY) || '{}')
     );
   } catch {
-    return { turtle:false, examples:true, fontSize:'normal', sound:true };
+    return { turtle:false, examples:true, fontSize:'normal', sound:true, swipeHint:true };
   }
 }
 export function saveOpts() { localStorage.setItem(OPTS_KEY, JSON.stringify(opts)); }
