@@ -1,6 +1,6 @@
 import { LANG_KEY } from './data.js';
 import {
-  state, reloadOpts, reloadStatsForLang, applyFontSize,
+  state, reloadOpts, reloadStatsForLang, applyFontSize, applyTheme,
   ui, langData, vocab, cats, isExerciseMode
 } from './state.js';
 import { scrollArea, initSlogan } from './ui.js';
@@ -93,6 +93,7 @@ export function reloadAll() {
   state.lang = localStorage.getItem(LANG_KEY) || 'thai';
   reloadOpts();
   applyFontSize();
+  applyTheme();
   reloadStatsForLang(state.lang);
   state.cats = new Set(cats());
   state.q = null; state.mix = null; state.subMode = null; state.mode = 'learn'; state.combo = 0;
@@ -115,6 +116,7 @@ document.getElementById('dailyBtn').addEventListener('click', startDailyMix);
 
 /* ================= INIT ================= */
 applyFontSize();
+applyTheme();
 buildDeck();
 updateLevelPill();
 initSlogan();
