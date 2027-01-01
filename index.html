@@ -52,6 +52,30 @@
 <div class="toast" id="toast"></div>
 <div id="modalRoot"></div>
 
-<script type="module" src="js/main.js"></script>
+<!-- Fehler-Catcher: muss VOR dem Module-Script stehen -->
+<script>
+  (function(){
+    function show(msg){
+      var d = document.getElementById('jserr');
+      if (!d) {
+        d = document.createElement('div');
+        d.id = 'jserr';
+        d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap;max-height:40vh;overflow:auto';
+        document.body.appendChild(d);
+      }
+      d.textContent += msg + '\n';
+    }
+    window.addEventListener('error', function(e){
+      show('Error: ' + (e.message || e.error));
+    });
+    window.addEventListener('unhandledrejection', function(e){
+      show('Promise: ' + (e.reason && (e.reason.message || e.reason)));
+    });
+  })();
+</script>
+
+<script type="module" src="js/main.js"
+  onerror="(function(){var d=document.getElementById('jserr')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'jserr',style:'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap'}));d.textContent+='Module load failed: js/main.js\n';})()">
+</script>
 </body>
 </html>
