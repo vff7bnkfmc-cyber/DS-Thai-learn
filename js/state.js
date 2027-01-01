@@ -1,6 +1,7 @@
 import {
   LANGS, T, LS_PREFIX, LANG_KEY, OPTS_KEY, FS_OPTS, SUB_MODES
 } from './data.js';
+import { OPTION_DEFAULTS } from './option-defs.js';
 
 export let opts = loadOpts();
 
@@ -24,12 +25,9 @@ state.cats = new Set(cats());
 /* ================= STORAGE ================= */
 export function loadOpts() {
   try {
-    return Object.assign(
-      { turtle:false, examples:true, fontSize:'normal', sound:true, swipeHint:true },
-      JSON.parse(localStorage.getItem(OPTS_KEY) || '{}')
-    );
+    return Object.assign({ ...OPTION_DEFAULTS }, JSON.parse(localStorage.getItem(OPTS_KEY) || '{}'));
   } catch {
-    return { turtle:false, examples:true, fontSize:'normal', sound:true, swipeHint:true };
+    return { ...OPTION_DEFAULTS };
   }
 }
 export function saveOpts() { localStorage.setItem(OPTS_KEY, JSON.stringify(opts)); }
