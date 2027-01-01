@@ -4,13 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Lui Thai · Lernapp</title>
+
+<!-- Theme so früh wie möglich setzen, damit beim Laden kein heller Blitz entsteht -->
 <script>
-  /* Theme so früh wie möglich setzen, damit beim Laden kein heller Blitz entsteht */
   try {
     var o = JSON.parse(localStorage.getItem('thai-app-opts') || '{}');
     if (o.theme) document.documentElement.dataset.theme = o.theme;
   } catch (e) {}
 </script>
+
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -21,6 +23,7 @@
       <div class="title-block">
         <div class="brand-row">
           <span class="brand-badge"><span class="brand-dot"></span><span id="brandTag"></span></span>
+          <!-- Level-Pill ist per CSS ausgeblendet; bleibt im DOM für updateLevelPill() -->
           <span class="level-pill" id="levelPill">⭐<span id="levelNum">1</span><span class="lv-bar"><i id="xpBar"></i></span></span>
         </div>
         <h1 class="app-title" id="appTitle"></h1>
@@ -50,12 +53,24 @@
     <main id="view"></main>
   </div>
 </div>
+
+<!-- Toast (kurze Einblendungen wie Streak-Hinweis) -->
 <div class="toast" id="toast"></div>
+
+<!-- Container für Modals (Popups, Optionen, Auswertungen) -->
 <div id="modalRoot"></div>
 
-<!-- Fehler-Catcher: zeigt Meldung + Datei + Zeile unten in einem roten Kasten -->
+<!-- ============================================================
+     FEHLER-CATCHER + MODUL-TEST
+     ------------------------------------------------------------
+     - Zeigt Laufzeitfehler (mit Datei + Zeile) in einem roten Kasten
+     - Zeigt unbehandelte Promises (z. B. fehlgeschlagene Imports)
+     - Testet bei Modul-Fehler jede JS-Datei einzeln und markiert
+       mit ✓ / ✗, welche Datei defekt ist
+     ============================================================ -->
 <script>
   (function () {
+    /* Legt den roten Fehlerkasten an (falls noch nicht vorhanden) und gibt ihn zurück */
     function box() {
       var d = document.getElementById('jserr');
       if (!d) {
@@ -64,38 +79,52 @@
         d.style.cssText =
           'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;' +
           'font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap;' +
-          'max-height:40vh;overflow:auto';
+          'max-height:50vh;overflow:auto;';
         document.body.appendChild(d);
       }
       return d;
     }
+    /* Zentrale Log-Funktion – kann auch aus anderen Skripten aufgerufen werden */
+    window.__log = function (s) { box().textContent += s + '\n'; };
+
+    /* Laufzeitfehler (z. B. ReferenceError, TypeError) */
     window.addEventListener('error', function (e) {
-      box().textContent +=
-        'ERR: ' + (e.message || e.error) +
-        '\n  file=' + (e.filename || '?') +
-        '  line=' + (e.lineno || '?') + ':' + (e.colno || '?') + '\n';
+      window.__log('ERR: ' + (e.message || e.error) +
+        ' @ ' + (e.filename || '?') + ':' + (e.lineno || '?'));
     });
+
+    /* Unbehandelte Promises – hier landen oft Modul-Import-Fehler */
     window.addEventListener('unhandledrejection', function (e) {
-      box().textContent +=
-        'PROMISE: ' + (e.reason && (e.reason.message || e.reason)) + '\n';
+      window.__log('PROMISE: ' + (e.reason && (e.reason.message || e.reason)));
     });
+
+    /* Modul-Einzeltest: wird nur bei Fehler aufgerufen.
+       Probiert jede JS-Datei der Reihe nach zu importieren und protokolliert ✓ / ✗. */
+    window.__testModules = async function () {
+      var files = [
+        'data.js', 'option-defs.js', 'state.js', 'ui.js',
+        'stats.js', 'learn.js', 'options.js', 'main.js'
+      ];
+      window.__log('--- Module-Test ---');
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        try {
+          await import('./js/' + f);
+          window.__log('✓ ' + f);
+        } catch (err) {
+          window.__log('✗ ' + f + ' → ' + (err.message || err));
+        }
+      }
+    };
   })();
 </script>
 
+<!-- Haupt-Modul: bei Fehler Module einzeln testen und Meldung anzeigen -->
 <script type="module">
   import('./js/main.js').catch(function (e) {
-    var d = document.getElementById('jserr');
-    if (!d) {
-      d = document.createElement('div');
-      d.id = 'jserr';
-      d.style.cssText =
-        'position:fixed;left:0;right:0;bottom:0;background:#600;color:#fff;' +
-        'font:12px/1.4 monospace;padding:10px;z-index:9999;white-space:pre-wrap;' +
-        'max-height:40vh;overflow:auto';
-      document.body.appendChild(d);
-    }
-    d.textContent += 'MODULE: ' + (e && e.message) + '\n';
-    if (e && e.stack) d.textContent += e.stack + '\n';
+    window.__log('MODULE: ' + (e && e.message));
+    if (e && e.stack) window.__log(e.stack);
+    window.__testModules();
   });
 </script>
 </body>
