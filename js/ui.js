@@ -1,5 +1,5 @@
 import { SLOGAN_PAIRS, CONFETTI_COLORS } from './data.js';
-import { opts, state, ui, langData, cats, escapeHtml, escapeRegExp } from './state.js';
+import { opts, state, stats, ui, langData, cats, escapeHtml, escapeRegExp } from './state.js';
 import { clearAdvanceTimer, buildDeck } from './learn.js';
 import { render } from './main.js';
 
@@ -45,7 +45,7 @@ export function burstConfetti(count=14, cx, cy) {
   for (let i=0;i<count;i++) {
     const p = document.createElement('span');
     p.className = 'confetti-piece';
-    const size = 6 + Math.random()*6;
+    const size = 10 + Math.random()*8;
     p.style.width = size + 'px';
     p.style.height = (size*1.4) + 'px';
     p.style.background = CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)];
@@ -209,13 +209,27 @@ export function enqueueRound(correct, total) {
   enqueueModal((card, close, autoClose) => {
     const U = ui();
     const pct = total ? Math.round(correct / total * 100) : 0;
+    const xp = stats.xp || 0;
+    const level = Math.floor(xp / 100) + 1;
+    const xpPct = xp % 100;
+
     card.classList.add('compact');
     card.innerHTML = `
       <div class="modal-emoji small">📊</div>
       <div class="modal-title">${escapeHtml(U.roundTitle)}</div>
       <div class="round-score">${correct} / ${total}</div>
       <div class="round-bar"><i style="width:${pct}%"></i></div>
+
+      <div class="round-level">
+        <div class="round-level-head">
+          <span>⭐ Level ${level}</span>
+          <span>${xp} XP</span>
+        </div>
+        <div class="round-level-bar"><i style="width:${xpPct}%"></i></div>
+      </div>
+
       <div class="round-hint">${escapeHtml(U.tapContinue)}</div>`;
+
     card.addEventListener('click', close);
     autoClose(2200);
     if (correct >= Math.ceil(total * 0.8)) { burstConfetti(18); sfxCorrect(); }
