@@ -272,6 +272,33 @@ h3 { font-size:.98rem; margin:16px 0 8px; color:#8a4b32; }
 .seg-btn { flex:1 1 auto; border:none; background:#fff7f2; border:1px solid #ffd9c6; color:#8a4b32; padding:8px 10px; border-radius:10px; font-weight:600; font-size:.8rem; cursor:pointer; }
 .seg-btn.active { background:#e05a3a; color:#fff; border-color:#e05a3a; }
 
+/* Accordion im Tab "Lernen" */
+.learn-acc { display:flex; flex-direction:column; gap:10px; }
+.cat-acc {
+  border:1px solid #ffe6d9; border-radius:14px; background:#fff9f5;
+  overflow:hidden;
+}
+.cat-acc > summary {
+  list-style:none;
+  cursor:pointer;
+  padding:12px 14px;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  font-weight:800; font-size:.95rem; color:#7d3d24;
+  background:#fff7f2;
+}
+.cat-acc > summary::-webkit-details-marker { display:none; }
+.cat-acc > summary::after {
+  content:'▸';
+  font-size:1rem; color:#c04f30;
+  transition:transform .2s ease;
+}
+.cat-acc[open] > summary::after { transform:rotate(90deg); }
+.acc-count {
+  font-size:.75rem; font-weight:700; color:#c04f30;
+  background:#ffe6d9; padding:2px 9px; border-radius:999px;
+}
+.cat-acc > .list { padding:8px 10px 12px; }
+
 /* NEU: Tagesziel-Slider in Optionen */
 .opt-slider {
   width: 100%;
