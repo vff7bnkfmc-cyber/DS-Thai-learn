@@ -1,10 +1,16 @@
-import { FS_OPTS, LS_PREFIX } from './data.js';
-import { OPTION_DEFS, DAILY_GOAL_RANGE, THEMES } from './option-defs.js';
+import { FS_OPTS, LS_PREFIX, WORD_MS, STREAK_MS } from './data.js';
+import { OPTION_DEFS, DAILY_GOAL_RANGE, THEMES, QUIZ_DIRECTIONS } from './option-defs.js';
 import {
-  state, opts, stats, saveOpts, saveStats, applyFontSize, applyTheme, ui, langData, todayStr
+  state, opts, stats, saveOpts, saveStats, applyFontSize, applyTheme,
+  ui, langData, todayStr, vocab
 } from './state.js';
 import { enqueueModal, sfxCorrect } from './ui.js';
+import { updateLevelPill } from './stats.js';
 import { setLearningLang, render, reloadAll } from './main.js';
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
 /* ================= OPTIONEN & BACKUP ================= */
 export function openOptions() {
@@ -20,12 +26,23 @@ export function openOptions() {
         <span class="theme-dot" style="background:${t.dot}"></span>${escapeHtml(t.label[uiLang])}
       </button>`
     ).join('');
+    const dirBtns = QUIZ_DIRECTIONS.map(d =>
+      `<button class="seg-btn ${opts.quizDirection===d.key?'active':''}" data-setqdir="${d.key}">${escapeHtml(d.label[uiLang])}</button>`
+    ).join('');
     const fsBtns = FS_OPTS.map(f =>
       `<button class="seg-btn ${opts.fontSize===f.key?'active':''}" data-fs="${f.key}">${U[f.labelKey]}</button>`
     ).join('');
     const checkRows = OPTION_DEFS.map(o =>
       `<label class="opt-row"><input type="checkbox" id="opt_${o.key}" ${opts[o.key]?'checked':''}> <span>${o.label[uiLang]}</span></label>`
     ).join('');
+
+    const devSection = opts.devMode ? `
+      <div class="opt-sep"></div>
+      <div class="opt-sub">${U.devTools}</div>
+      <button class="btn" id="devAllLearned" style="width:100%;margin-bottom:8px">${U.devAllLearned}</button>
+      <button class="btn" id="devAddXp" style="width:100%;margin-bottom:8px">${U.devAddXp}</button>
+      <button class="btn" id="devResetMs" style="width:100%;margin-bottom:8px">${U.devResetMilestones}</button>
+    ` : '';
 
     card.innerHTML = `
       <div class="modal-title" style="margin-bottom:14px">⚙️ ${U.opts}</div>
@@ -35,6 +52,9 @@ export function openOptions() {
 
       <div class="opt-sub">${U.themeSection}</div>
       <div class="seg-row">${themeBtns}</div>
+
+      <div class="opt-sub">${U.quizDirSection}</div>
+      <div class="seg-row">${dirBtns}</div>
 
       <div class="opt-sub">${U.fontSection}</div>
       <div class="seg-row">${fsBtns}</div>
@@ -50,6 +70,8 @@ export function openOptions() {
       <div class="opt-sep"></div>
 
       ${checkRows}
+
+      ${devSection}
 
       <div class="opt-sep"></div>
       <div class="opt-sub">${U.backup}</div>
@@ -73,6 +95,13 @@ export function openOptions() {
       saveOpts();
       applyTheme();
       card.querySelectorAll('[data-settheme]').forEach(x => x.classList.toggle('active', x.dataset.settheme === opts.theme));
+    }));
+
+    card.querySelectorAll('[data-setqdir]').forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      opts.quizDirection = b.dataset.setqdir;
+      saveOpts();
+      card.querySelectorAll('[data-setqdir]').forEach(x => x.classList.toggle('active', x.dataset.setqdir === opts.quizDirection));
     }));
 
     card.querySelectorAll('[data-fs]').forEach(b => b.addEventListener('click', (e) => {
@@ -99,8 +128,39 @@ export function openOptions() {
       opts[key] = inp.checked;
       saveOpts();
       if (key === 'sound' && opts.sound) sfxCorrect();
-      render();
+      if (key === 'devMode') { close(); openOptions(); }
+      else render();
     }));
+
+    if (opts.devMode) {
+      card.querySelector('#devAllLearned').addEventListener('click', (e) => {
+        e.stopPropagation();
+        for (const w of vocab()) {
+          if (!stats.cards[w.word]) stats.cards[w.word] = {};
+          stats.cards[w.word].pass = Math.max(stats.cards[w.word].pass || 0, 1);
+        }
+        saveStats();
+        render();
+      });
+      card.querySelector('#devAddXp').addEventListener('click', (e) => {
+        e.stopPropagation();
+        stats.xp = (stats.xp || 0) + 500;
+        const today = todayStr();
+        if (!stats.daily || stats.daily.date !== today) {
+          stats.daily = { date: today, xp: 0, goalDone: false };
+        }
+        stats.daily.xp = (stats.daily.xp || 0) + 500;
+        saveStats();
+        updateLevelPill();
+        render();
+      });
+      card.querySelector('#devResetMs').addEventListener('click', (e) => {
+        e.stopPropagation();
+        stats.milestones = [];
+        saveStats();
+        render();
+      });
+    }
 
     card.querySelector('#expBtn').addEventListener('click', (e) => { e.stopPropagation(); exportBackup(); });
     const file = card.querySelector('#impFile');
@@ -136,9 +196,4 @@ export function importBackup(text) {
   const data = JSON.parse(text);
   for (const k in data) if (k.startsWith(LS_PREFIX)) localStorage.setItem(k, data[k]);
   reloadAll();
-}
-
-/* escapeHtml als Mini-Helfer, weil options.js es für Theme-Labels braucht */
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
