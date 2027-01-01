@@ -30,6 +30,7 @@ export function openOptions() {
       <label class="opt-row"><input type="checkbox" id="optTurtle" ${opts.turtle?'checked':''}> <span>${U.turtle}</span></label>
       <label class="opt-row"><input type="checkbox" id="optExamples" ${opts.examples?'checked':''}> <span>${U.examples}</span></label>
       <label class="opt-row"><input type="checkbox" id="optSound" ${opts.sound?'checked':''}> <span>${U.sound}</span></label>
+      <label class="opt-row"><input type="checkbox" id="optSwipe" ${opts.swipeHint?'checked':''}> <span>${U.swipeHint}</span></label>
 
       <div class="opt-sep"></div>
       <div class="opt-sub">${U.backup}</div>
@@ -56,6 +57,8 @@ export function openOptions() {
     card.querySelector('#optTurtle').addEventListener('change', e => { opts.turtle = e.target.checked; saveOpts(); });
     card.querySelector('#optExamples').addEventListener('change', e => { opts.examples = e.target.checked; saveOpts(); render(); });
     card.querySelector('#optSound').addEventListener('change', e => { opts.sound = e.target.checked; saveOpts(); if (opts.sound) sfxCorrect(); });
+    card.querySelector('#optSwipe').addEventListener('change', e => { opts.swipeHint = e.target.checked; saveOpts(); render(); });
+
     card.querySelector('#expBtn').addEventListener('click', (e) => { e.stopPropagation(); exportBackup(); });
     const file = card.querySelector('#impFile');
     card.querySelector('#impBtn').addEventListener('click', (e) => { e.stopPropagation(); file.click(); });
