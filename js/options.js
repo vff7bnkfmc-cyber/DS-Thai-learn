@@ -1,4 +1,4 @@
-import { FS_OPTS, LS_PREFIX, WORD_MS, STREAK_MS } from './data.js';
+import { FS_OPTS, LS_PREFIX } from './data.js';
 import { OPTION_DEFS, DAILY_GOAL_RANGE, THEMES, QUIZ_DIRECTIONS } from './option-defs.js';
 import {
   state, opts, stats, saveOpts, saveStats, applyFontSize, applyTheme,
@@ -12,7 +12,6 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-/* ================= OPTIONEN & BACKUP ================= */
 export function openOptions() {
   enqueueModal((card, close) => {
     const U = ui();
