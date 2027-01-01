@@ -213,10 +213,11 @@ export function enqueueRound(correct, total) {
     const xp = stats.xp || 0;
     const level = Math.floor(xp / 100) + 1;
     const xpPct = xp % 100;
+    const pass = correct >= Math.ceil(total * 0.8);
 
     card.classList.add('compact');
     card.innerHTML = `
-      <div class="modal-emoji small">📊</div>
+      <div class="round-pet"><div class="pet-wrap">${elephantSvg({ celebrating: pass })}</div></div>
       <div class="modal-title">${escapeHtml(U.roundTitle)}</div>
       <div class="round-score">${correct} / ${total}</div>
       <div class="round-bar"><i style="width:${pct}%"></i></div>
@@ -233,7 +234,7 @@ export function enqueueRound(correct, total) {
 
     card.addEventListener('click', close);
     autoClose(2200);
-    if (correct >= Math.ceil(total * 0.8)) { burstConfetti(18); sfxCorrect(); }
+    if (pass) { burstConfetti(18); sfxCorrect(); }
   });
 }
 
