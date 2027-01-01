@@ -352,6 +352,7 @@ export const T = {
     toneWord:'Ton', articleWord:'Artikel', noCats:'Keine Kategorie ausgewählt.',
     uiSection:'Sprache der Oberfläche', uiDe:'🇩🇪 Deutsch (lernt Thai)', uiTh:'🇹🇭 ไทย (lernt Deutsch)',
     fontSection:'Schriftgröße', fsSmall:'Klein', fsNormal:'Normal', fsLarge:'Groß', fsXLarge:'Sehr groß',
+    themeSection:'Farbschema',
     streakToast:n=>`🔥 ${n} ${n===1?'Tag':'Tage'} Streak`,
     accLabel:p=>p>0?`${p}%`:'Neu'
   },
@@ -402,6 +403,7 @@ export const T = {
     toneWord:'วรรณยุกต์', articleWord:'คำนำหน้านาม', noCats:'ไม่ได้เลือกหมวด',
     uiSection:'ภาษาอินเทอร์เฟซ', uiDe:'🇩🇪 Deutsch (เรียนไทย)', uiTh:'🇹🇭 ไทย (เรียนเยอรมัน)',
     fontSection:'ขนาดตัวอักษร', fsSmall:'เล็ก', fsNormal:'ปกติ', fsLarge:'ใหญ่', fsXLarge:'ใหญ่มาก',
+    themeSection:'ธีมสี',
     streakToast:n=>`🔥 สตรีค ${n} วัน`,
     accLabel:p=>p>0?`${p}%`:'ใหม่'
   }
